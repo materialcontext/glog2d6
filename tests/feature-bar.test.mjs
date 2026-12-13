@@ -319,8 +319,9 @@ describe("the system wires it up", () => {
         expect(app).toContain('event.target.closest("[data-action]")');
     });
 
-    it("defaults clear of the controls and the scene navigation", () => {
+    /** The scene navigation runs along the top; the controls down the left. */
+    it("defaults clear of the controls and below the scene navigation", () => {
         expect(DEFAULT_POSITION.left).toBeGreaterThan(100);
-        expect(DEFAULT_POSITION.top).toBeGreaterThan(0);
+        expect(DEFAULT_POSITION.top).toBeGreaterThanOrEqual(50);
     });
 });

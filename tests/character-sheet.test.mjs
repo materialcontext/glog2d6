@@ -671,6 +671,26 @@ describe("the sheets that are not characters", () => {
         expect(applied).toContain("glog-character");
     });
 
+    /**
+     * The bug: `--muted`, `--text` and `--surface` were used fifteen times
+     * between them and defined nowhere. The real name is `--text-muted`.
+     *
+     * Inside a sheet that fails invisibly -- the text simply inherits the
+     * sheet's colour instead of being muted -- so it shipped. Floating over
+     * the canvas it is catastrophic: the rule is dropped, the text inherits
+     * Foundry's own gold, and the fallback paints white behind it.
+     */
+    it("never reads a custom property nothing defines", () => {
+        const css = read("glog2d6.css");
+        const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+
+        // A `var(--x, fallback)` is a deliberate choice; a bare one is not.
+        const bare = [...css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map(m => m[1]);
+        const undefinedVars = [...new Set(bare)].filter(name => !defined.has(name));
+
+        expect(undefinedVars, "these resolve to nothing and inherit instead").toEqual([]);
+    });
+
     /** That class is the hook the padding and overflow rules hang off. */
     it("scopes the window chrome to that class", () => {
         const css = read("glog2d6.css");
