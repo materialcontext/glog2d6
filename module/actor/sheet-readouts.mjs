@@ -407,14 +407,24 @@ export const FEATURE_TEMPLATE_LABELS = Object.freeze({
     custom: "X"
 });
 
+/**
+ * A scar is something that happened to you, not a template you were granted.
+ * Newer ones say so in the field; older ones only in the name.
+ *
+ * Exported because the badge and the feature bar must agree about this: one
+ * labelling a thing a scar while the other lists it among what you can do
+ * would be worse than either answer on its own.
+ */
+export function isScar(item) {
+    const template = String(item?.system?.template ?? "").trim();
+    return template === "scar" || String(item?.name ?? "").startsWith("Scar:");
+}
+
 export function featureBadge(item) {
     const system = item?.system ?? {};
-    const name = String(item?.name ?? "");
     const template = String(system.template ?? "").trim();
 
-    // A scar is something that happened to you, not a template you were
-    // granted. Newer ones say so in the field; older ones only in the name.
-    if (template === "scar" || name.startsWith("Scar:")) return "Scar";
+    if (isScar(item)) return "Scar";
 
     const label = FEATURE_TEMPLATE_LABELS[template] ?? template;
     const source = String(system.classSource ?? "").trim();
