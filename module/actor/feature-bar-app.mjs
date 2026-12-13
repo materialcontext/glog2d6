@@ -19,8 +19,8 @@ export const FLAG_SCOPE = "glog2d6";
 export const POSITION_FLAG = "featureBarPosition";
 export const SETTING_ENABLED = "featureBar";
 
-/** Clear of the scene controls on the left and the scene navigation above. */
-export const DEFAULT_POSITION = Object.freeze({ left: 130, top: 12 });
+/** Clear of the scene controls to the left and the scene navigation above. */
+export const DEFAULT_POSITION = Object.freeze({ left: 130, top: 60 });
 
 /** The actors behind a set of tokens, in order, without the gaps. */
 function actorsOf(tokens = []) {
