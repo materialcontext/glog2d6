@@ -1,0 +1,20 @@
+{{!-- templates/actor/feature-bar.hbs
+
+      Frameless and dragged by its own body, so there is no header here. The
+      row scrolls rather than wrapping: a bar that changes height as you
+      retarget is worse, floating over the map, than one you scroll. --}}
+
+<div class="glog-fb-inner">
+    {{#if name}}<span class="glog-fb-who" title="{{name}}">{{name}}</span>{{/if}}
+
+    <div class="glog-fb-chips">
+        {{#each features as |feature|}}
+        <button type="button" class="glog-fb-chip"
+            data-action="openFeature" data-feature-id="{{feature.id}}"
+            data-tooltip="{{feature.description}}" data-tooltip-direction="DOWN">
+            <span class="glog-fb-name">{{feature.name}}</span>
+            {{#if feature.badge}}<span class="glog-fb-badge">{{feature.badge}}</span>{{/if}}
+        </button>
+        {{/each}}
+    </div>
+</div>

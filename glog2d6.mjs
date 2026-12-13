@@ -17,6 +17,7 @@ import { initQuests, questApi } from "./module/quests/quest-system.mjs";
 import { ObjectiveSheet } from "./module/quests/objective-sheet.mjs";
 import { refreshQuestLog, toggleQuestLog } from "./module/quests/quest-log.mjs";
 import { OBJECTIVE_TYPE } from "./module/systems/quests.mjs";
+import { initFeatureBar } from "./module/actor/feature-bar-app.mjs";
 import { RollRequestDialog } from "./module/dialogs/roll-request-dialog.mjs";
 import { BreakageCalculator } from "./module/systems/breakage-calculator.mjs";
 import { WOUND_STATE_LABELS, combatEffectLabel } from "./module/systems/wounds.mjs";
@@ -115,6 +116,11 @@ Hooks.once('init', async function() {
     // The quest log. Registered here rather than later because a keybinding
     // has to exist before Foundry initialises them, which it does just after
     // `setup`.
+    // A setting has to exist before anything reads it, and the bar's hooks
+    // are registered here for the same reason every other hook in this file
+    // is: init must not yield before they are in place.
+    initFeatureBar();
+
     initQuests(toggleQuestLog);
     game.glog2d6.questLog = toggleQuestLog;
     game.glog2d6.quests = questApi();
@@ -248,7 +254,8 @@ Hooks.once("ready", async function() {
         "systems/glog2d6/templates/dialogs/roll-request.hbs",
         "systems/glog2d6/templates/quests/quest-log.hbs",
         "systems/glog2d6/templates/quests/objective-view.hbs",
-        "systems/glog2d6/templates/quests/objective-edit.hbs"
+        "systems/glog2d6/templates/quests/objective-edit.hbs",
+        "systems/glog2d6/templates/actor/feature-bar.hbs"
     ]);
 
     // Register partials. Compact and full share the four parts that carry the
