@@ -1,6 +1,6 @@
 {
     "name": "glog2d6",
-    "version": "1.0.351",
+    "version": "1.0.352",
     "private": true,
     "scripts": {
         "test": "vitest",
