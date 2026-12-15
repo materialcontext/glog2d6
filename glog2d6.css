@@ -2535,8 +2535,14 @@
    FEATURE BAR
    --------------------------------------------------------------------------
    A frameless row that floats over the map: no header, dragged by its own
-   body, and scrolling rather than wrapping so its height never changes as
-   the player retargets.
+   body, and wrapping to further rows when one will not hold the character's
+   features.
+
+   It scrolled sideways at first, to keep its height fixed as the player
+   retargeted. That was the wrong trade: a vertical wheel does not scroll a
+   horizontally overflowing box, so anything past the right edge could not be
+   reached at all. A bar that changes height beats one with features you
+   cannot get to.
    ========================================================================== */
 
 .glog-feature-bar {
@@ -2561,10 +2567,17 @@
 
 .glog-feature-bar .glog-fb-inner {
     display: flex;
-    align-items: center;
+    /* The name sits against the first row rather than centred against all
+       of them, so a bar three rows deep still reads left to right. */
+    align-items: flex-start;
     gap: 8px;
     padding: 4px 8px;
     min-width: 0;
+}
+
+.glog-feature-bar .glog-fb-who {
+    /* Match the chips' own line box so the name and the first row align. */
+    padding: 2px 0;
 }
 
 .glog-feature-bar .glog-fb-who {
@@ -2580,11 +2593,21 @@
 
 .glog-feature-bar .glog-fb-chips {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+
+    /* A ceiling before the bar becomes a wall, measured rather than guessed:
+       a row of chips is about 25px, so this holds five and change. One class
+       is two rows, two classes is five; past that a character scrolls, and
+       vertical overflow answers the wheel, which is the whole reason this
+       direction works where sideways did not.
+
+       In px because `em` here resolves against the inherited font size, not
+       the chips' own, and quietly came out a row short. */
+    max-height: 140px;
+    overflow-y: auto;
     scrollbar-width: thin;
 }
 
