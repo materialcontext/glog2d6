@@ -1,8 +1,9 @@
 {{!-- templates/actor/feature-bar.hbs
 
       Frameless and dragged by its own body, so there is no header here. The
-      row scrolls rather than wrapping: a bar that changes height as you
-      retarget is worse, floating over the map, than one you scroll. --}}
+      chips wrap to further rows rather than scrolling sideways: a vertical
+      wheel does not scroll a horizontally overflowing box, so anything past
+      the right edge could not be reached at all. --}}
 
 <div class="glog-fb-inner">
     {{#if name}}<span class="glog-fb-who" title="{{name}}">{{name}}</span>{{/if}}

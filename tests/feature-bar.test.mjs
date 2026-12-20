@@ -319,6 +319,32 @@ describe("the system wires it up", () => {
         expect(app).toContain('event.target.closest("[data-action]")');
     });
 
+    /**
+     * The bug: the chips scrolled sideways to keep the bar's height fixed,
+     * and a vertical wheel does not scroll a horizontally overflowing box --
+     * so a character with more features than fit had some that could not be
+     * reached at all. Wrapping costs a changing height and is worth it.
+     */
+    it("wraps the chips to further rows instead of hiding them sideways", () => {
+        const css = read("glog2d6.css");
+        const chips = /\.glog-feature-bar \.glog-fb-chips \{([^}]*)\}/.exec(css)[1];
+
+        expect(chips).toMatch(/flex-wrap:\s*wrap/);
+        expect(chips, "sideways overflow is unreachable by wheel").not.toMatch(/overflow-x:\s*auto|overflow-x:\s*scroll/);
+    });
+
+    /**
+     * The ceiling before the bar becomes a wall. Past it the overflow is
+     * vertical, which the wheel does answer -- the whole reason this
+     * direction works where sideways did not.
+     */
+    it("caps its height, and scrolls the way a wheel can reach", () => {
+        const chips = /\.glog-feature-bar \.glog-fb-chips \{([^}]*)\}/.exec(read("glog2d6.css"))[1];
+
+        expect(chips).toMatch(/max-height:\s*\d+px/);
+        expect(chips).toMatch(/overflow-y:\s*auto/);
+    });
+
     /** The scene navigation runs along the top; the controls down the left. */
     it("defaults clear of the controls and below the scene navigation", () => {
         expect(DEFAULT_POSITION.left).toBeGreaterThan(100);
