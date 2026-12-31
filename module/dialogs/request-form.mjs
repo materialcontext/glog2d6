@@ -20,7 +20,7 @@ export function fieldsFor(type) {
     return [...(ROLL_TYPES[type]?.fields ?? []), ...ALWAYS];
 }
 
-const NUMERIC = new Set(["target", "damage"]);
+const NUMERIC = new Set(["target", "damage", "situation", "modifier", "score"]);
 
 /**
  * The parameters of a submitted request: what this type asked for, and

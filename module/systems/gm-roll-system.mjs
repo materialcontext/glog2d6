@@ -23,6 +23,8 @@ import {
     succeeded
 } from "./roll-requests.mjs";
 import { reconRow, reconSummary, rollRecon } from "./recon-system.mjs";
+import { audienceBonus, reactionResult } from "./reaction.mjs";
+import { BREAK_RESULTS, MORALE_TRIGGERS, moraleCheck, moraleScore } from "./morale.mjs";
 import { actorFrom } from "./actor-ref.mjs";
 import { damageSource, withTable, woundTableFor } from "./damage-source.mjs";
 import { RELAY, askTheGM, listenForRelays, onlyTheGMCan } from "./gm-relay.mjs";
@@ -46,7 +48,12 @@ const BEHAVIOUR = {
         // The offered wounds are the outcome; a table of totals underneath
         // them would only be in the way.
         onComplete: null
-    }
+    },
+    // A reaction total on its own says nothing. The band is the result, so
+    // the row carries it, and the ranked summary is suppressed: there is no
+    // league table of how the world feels.
+    reaction: { row: reactionRow, onComplete: null },
+    morale: { row: moraleRow, onComplete: null }
 };
 
 export const ROLL_TYPES = Object.freeze(Object.fromEntries(
@@ -88,6 +95,47 @@ function traumaRow(result, request) {
                 data-wound-table="${request.params.woundTable ?? ""}">
             <i class="fas fa-plus"></i> Apply Wound (${damage} damage)
         </button>`;
+}
+
+/**
+ * A reaction result reads as a disposition, not a number: the band, what it
+ * means, and what the party's side of it was made of, so nobody has to take
+ * the modifier on trust.
+ */
+function reactionRow(result, request) {
+    const audience = request?.params?.audience ?? "";
+    const { reasons } = audienceBonus(actorFrom(result.actorId), audience);
+    const band = reactionResult(result.total, { audience, reasons });
+
+    return `<div class="p-4 mb-4 section border-primary">
+        <div class="text-bold mb-2">${band.label} <span class="text-muted">(${band.total}${audience ? ` vs ${audience}` : ""})</span></div>
+        <div class="mb-2">${band.summary}</div>
+        <div class="text-small text-muted">${band.hint}</div>
+        ${reasons.length ? `<div class="text-small text-muted mt-2">${reasons.join("<br>")}</div>` : ""}
+    </div>`;
+}
+
+/**
+ * Morale is rolled against the creature's own score, which travels with the
+ * request. Breaking is a decision the GM still makes -- the row offers the
+ * ways out rather than picking one.
+ */
+function moraleRow(result, request) {
+    // A score the GM typed is an override for this one check; otherwise the
+    // creature's own is what it is being asked to hold to.
+    const typed = Number(request?.params?.score);
+    const score = Number.isFinite(typed) && typed > 0 ? typed : moraleScore(actorFrom(result.actorId));
+    const modifier = Number(request?.params?.modifier) || 0;
+    const check = moraleCheck({ total: result.total, score, modifier });
+    const trigger = MORALE_TRIGGERS.find(t => t.key === request?.params?.trigger);
+
+    return `<div class="p-4 mb-4 section ${check.broke ? "border-danger" : "border-success"}">
+        <div class="text-bold mb-2">${result.actorName}: ${check.label}
+            <span class="text-muted">(${check.total} vs ${check.against})</span></div>
+        ${trigger ? `<div class="text-small text-muted mb-2">${trigger.label}</div>` : ""}
+        <div class="mb-2">${check.summary}</div>
+        ${check.broke ? `<div class="text-small text-muted">${BREAK_RESULTS.map(b => `<b>${b.label}</b> &mdash; ${b.summary}`).join("<br>")}</div>` : ""}
+    </div>`;
 }
 
 export class GMRollSystem {

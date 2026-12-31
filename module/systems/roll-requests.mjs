@@ -13,6 +13,7 @@
  */
 
 import { initiativeModifier } from "./initiative.mjs";
+import { audienceBonus, speakerModifier } from "./reaction.mjs";
 
 export const SKILL_ATTRS = Object.freeze({
     sneak: "dex", hide: "wis", disguise: "int",
@@ -89,6 +90,36 @@ export const ROLL_TYPES = Object.freeze({
         name: "Recon Check",
         fields: ["location"],
         rolls: "recon"
+    },
+    /**
+     * Rolled for the NPC, about the NPC. The character asked for is the one
+     * doing the talking, so their Charisma, their standing and whatever their
+     * features are worth with this audience are the modifier -- never the
+     * roll. See systems/reaction for why that distinction is the point.
+     */
+    reaction: {
+        name: "Reaction Roll",
+        fields: ["audience", "situation"],
+        formula: "2d6 + @speaker + @situation + @audience",
+        data: (actor, { situation = 0, audience = "" } = {}) => {
+            const speaker = speakerModifier(actor);
+            return {
+                speaker: speaker.cha + speaker.standing - speaker.wounds,
+                situation: Number(situation) || 0,
+                audience: audienceBonus(actor, audience).value
+            };
+        }
+    },
+    /**
+     * Rolled against the creature's own Morale, so the target travels with
+     * the request rather than being a DC the GM types. Over the score and
+     * they break.
+     */
+    morale: {
+        name: "Morale Check",
+        fields: ["trigger", "modifier", "score"],
+        formula: "2d6",
+        data: () => ({})
     }
 });
 

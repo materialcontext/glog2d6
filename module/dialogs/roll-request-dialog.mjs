@@ -1,5 +1,7 @@
 // module/dialogs/roll-request-dialog.mjs
 import { ROLL_TYPES, SKILL_ATTRS } from "../systems/roll-requests.mjs";
+import { REACTION_MODIFIERS } from "../systems/reaction.mjs";
+import { MORALE_GUIDE, MORALE_TRIGGERS } from "../systems/morale.mjs";
 import { actorChoices, selectedActorIds, wireActorPicker } from "./actor-picker.mjs";
 import { requestParams, typeChoices, wireRequestFields } from "./request-form.mjs";
 
@@ -38,7 +40,10 @@ export class RollRequestDialog extends FormApplication {
             skills: Object.keys(SKILL_ATTRS),
             actors: actorChoices(game.actors),
             attackers: this._attackers(),
-            tables: game.tables?.map(table => table.name) ?? []
+            tables: game.tables?.map(table => table.name) ?? [],
+            situations: REACTION_MODIFIERS,
+            triggers: MORALE_TRIGGERS,
+            moraleGuide: MORALE_GUIDE
         };
     }
 
