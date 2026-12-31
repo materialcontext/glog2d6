@@ -29,6 +29,7 @@ import { reconRow, reconSummary, rollRecon } from "./recon-system.mjs";
 import { audienceBonus, reactionResult } from "./reaction.mjs";
 import { BREAK_RESULTS, MORALE_TRIGGERS, moraleCheck, moraleScore } from "./morale.mjs";
 import { CONTEST, presentedAttack, presentedDefense, resolveContest } from "./contest.mjs";
+import { firePrompt } from "./prompts.mjs";
 import { actorFrom } from "./actor-ref.mjs";
 import { damageSource, withTable, woundTableFor } from "./damage-source.mjs";
 import { RELAY, askTheGM, listenForRelays, onlyTheGMCan } from "./gm-relay.mjs";
@@ -232,6 +233,12 @@ export class GMRollSystem {
         };
         this.rolls.set(roll.id, roll);
         await this._createMessage(roll);
+
+        // A reaction roll is a moment, not just a roll: anyone whose features
+        // bend one is told so while it is still being made.
+        if (options.some(option => option.type === "reaction")) {
+            await firePrompt("reaction", { note: params.audience ? `Speaking to: ${params.audience}` : "" });
+        }
         return roll.id;
     }
 

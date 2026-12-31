@@ -11,6 +11,7 @@ import { loadSpellData, loadSystemData } from "./data/data-loader.mjs";
 import { createDefaultFolders, migrateContent } from "./scripts/initialize-content.mjs";
 import { setupSystemHooks } from './scripts/system-hooks.mjs';
 import { blowFrom, initGMRolls } from "./module/systems/gm-roll-system.mjs";
+import { initPrompts } from "./module/systems/prompts.mjs";
 import { applyDamage, initContestFlow } from "./module/systems/contest-flow.mjs";
 import { actorFrom } from "./module/systems/actor-ref.mjs";
 import { initQuests, questApi } from "./module/quests/quest-system.mjs";
@@ -106,6 +107,7 @@ Hooks.once('init', async function() {
     // Registers chat-message wiring, so like the sheets it must be set up
     // before init can yield -- see registerDocumentSheets.
     initGMRolls();
+    initPrompts();
     initContestFlow();
 
     // Every kind of request -- a save, a recon check, a trauma save -- is
