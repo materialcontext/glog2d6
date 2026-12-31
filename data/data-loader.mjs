@@ -68,6 +68,22 @@ async function loadSystemData() {
         glog.CUSTOM_FEATURES = [];
     }
 
+    // Load the carousing table: what the town thinks of you now
+    try {
+        const carousingResponse = await fetch('systems/glog2d6/data/carousing.json');
+        if (carousingResponse.ok) {
+            const carousingData = await carousingResponse.json();
+            glog.CAROUSING = carousingData.carousing;
+            console.log('glog2d6 | Loaded', glog.CAROUSING.length, 'carousing results');
+        } else {
+            console.warn('glog2d6 | Could not load carousing.json');
+            glog.CAROUSING = [];
+        }
+    } catch (error) {
+        console.error('glog2d6 | Error loading carousing.json:', error);
+        glog.CAROUSING = [];
+    }
+
     // Load weapons
     try {
         const weaponsResponse = await fetch('systems/glog2d6/data/weapons.json');

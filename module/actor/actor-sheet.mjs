@@ -1,5 +1,7 @@
 import { toggleTorch, toggleTorchItem } from './handlers/torch-handlers.mjs';
 import { addClassFeatures, displayFeature } from './handlers/feature-handlers.mjs';
+import { bankHaul } from '../systems/advancement.mjs';
+import { step, trackFor } from '../systems/tracks.mjs';
 
 import { EventHandlerRegistry, ActionHandlerMap } from './event-registry.mjs';
 import { revealNote, openNote } from './handlers/note-handlers.mjs';
@@ -236,6 +238,54 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
 
         if (next === current) return;
         await this.actor.update({ "system.hp.value": next });
+        this.render();
+    }
+
+    /**
+     * Move a feature's track. The value lives on the feature, because the
+     * track belongs to the feature rather than to the character: delete
+     * Calculated Casualties and its Expendables go with it.
+     */
+    async handleTrackStep(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const item = this.actor.items.get(event.currentTarget.dataset.itemId);
+        const track = item ? trackFor(item, this.actor) : null;
+        if (!track) return;
+
+        const next = step(track, Number(event.currentTarget.dataset.step) || 0);
+        if (next === track.value) return;
+
+        await item.update({ "system.track.enabled": true, "system.track.value": next });
+        this.render();
+    }
+
+    /**
+     * Bank the haul: silver carried out becomes experience, and is spent
+     * doing it. This is the whole engine, and it is one button.
+     */
+    async handleBankHaul(event) {
+        event.preventDefault();
+        if (this.isEditModeActive) return;
+
+        const result = bankHaul(this.actor.system);
+        if (!result.banked) return ui.notifications.info("Nothing carried out yet.");
+
+        await this.actor.update({
+            "system.xp.value": result["system.xp.value"],
+            "system.xp.banked": result["system.xp.banked"],
+            "system.wealth.hauled": result["system.wealth.hauled"]
+        });
+
+        const levelled = result.level > (Number(this.actor.system.details?.level) || 0);
+        await ChatMessage.create({
+            content: `<div class="section p-10 border-success">
+                <h3 class="text-success mb-8">${this.actor.name} banks the haul</h3>
+                <div class="mb-2"><b>${result.banked}</b> silver, carried out and spent. That is ${result.banked} experience.</div>
+                ${levelled ? `<div class="text-bold">That is level ${result.level}.</div>` : ""}
+            </div>`
+        });
         this.render();
     }
 

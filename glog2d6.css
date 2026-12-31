@@ -2645,3 +2645,100 @@
     color: var(--overlay-muted);
     white-space: nowrap;
 }
+
+/* -------------------------------------------- */
+/*  Tracks: what a feature counts                */
+/* -------------------------------------------- */
+
+/* Six features already ask a player to keep a count in their head. These
+   put it where the character can see it, in the shape the magic dice pips
+   already use, so a spent Expendable reads like a spent die. */
+
+.glog-track {
+    padding: 4px 6px;
+    margin-bottom: 3px;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.03);
+    min-width: 0;
+}
+
+.glog-track-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+}
+
+.glog-track-label {
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.glog-track-source {
+    font-size: var(--fs-micro);
+    color: var(--quiet);
+    opacity: 0.6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.glog-track-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 16px;
+}
+
+.glog-track-count {
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--atk);
+}
+
+.glog-track-step {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.glog-track-step button {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    line-height: 1;
+    border: none;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--quiet);
+    cursor: pointer;
+}
+
+.glog-track-step button:hover:not(:disabled) {
+    background: rgba(120, 46, 34, 0.15);
+    color: var(--atk);
+}
+
+.glog-track-step button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.glog-track-note {
+    font-size: var(--fs-micro);
+    color: var(--quiet);
+    opacity: 0.55;
+}
+
+/* A character who has outgrown the level written on them. */
+.glog-readout-row.is-ready {
+    background: rgba(120, 46, 34, 0.12);
+    color: var(--atk);
+}

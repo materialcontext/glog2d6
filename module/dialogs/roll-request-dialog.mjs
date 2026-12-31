@@ -1,9 +1,14 @@
 // module/dialogs/roll-request-dialog.mjs
 import { ROLL_TYPES, SKILL_ATTRS } from "../systems/roll-requests.mjs";
+import { REACTION_MODIFIERS } from "../systems/reaction.mjs";
+import { MORALE_GUIDE, MORALE_TRIGGERS } from "../systems/morale.mjs";
 import { actorChoices, selectedActorIds, wireActorPicker } from "./actor-picker.mjs";
-import { requestParams, typeChoices, wireRequestFields } from "./request-form.mjs";
+import { requestParams, selectedTypes, typeChoices, wireRequestFields } from "./request-form.mjs";
+import { FULFILMENT_LABELS } from "../systems/roll-requests.mjs";
 
 const ATTRIBUTES = ["str", "dex", "con", "int", "wis", "cha"];
+/** Which of an opponent's two defences a blow is measured against. */
+const WEAPON_TYPES = ["melee", "ranged", "firearm", "thrown", "explosive"];
 
 /**
  * One dialog for everything the GM can call for.
@@ -38,7 +43,13 @@ export class RollRequestDialog extends FormApplication {
             skills: Object.keys(SKILL_ATTRS),
             actors: actorChoices(game.actors),
             attackers: this._attackers(),
-            tables: game.tables?.map(table => table.name) ?? []
+            tables: game.tables?.map(table => table.name) ?? [],
+            situations: REACTION_MODIFIERS,
+            triggers: MORALE_TRIGGERS,
+            moraleGuide: MORALE_GUIDE,
+            opponents: this._attackers(),
+            weaponTypes: WEAPON_TYPES,
+            fulfilments: FULFILMENT_LABELS
         };
     }
 
@@ -61,7 +72,9 @@ export class RollRequestDialog extends FormApplication {
         const root = html[0] ?? html;
 
         const select = root.querySelector("[name=type]");
-        if (select) select.value = this.type;
+        if (select) {
+            for (const option of select.options) option.selected = option.value === this.type;
+        }
 
         wireRequestFields(root);
         wireActorPicker(root);
@@ -71,9 +84,15 @@ export class RollRequestDialog extends FormApplication {
         const actorIds = selectedActorIds(data);
         if (!actorIds.length) return ui.notifications.warn("Select at least one character");
 
+        const types = selectedTypes(data.type);
+        if (!types.length) return ui.notifications.warn("Pick at least one kind of roll");
+
         try {
-            await game.glog2d6.gmRollSystem.create(data.type, actorIds, requestParams(data.type, data));
-            ui.notifications.info(`${ROLL_TYPES[data.type].name} called for`);
+            await game.glog2d6.gmRollSystem.create(
+                types, actorIds, requestParams(types, data), { fulfilment: data.fulfilment }
+            );
+            const named = types.map(type => ROLL_TYPES[type].name).join(" or ");
+            ui.notifications.info(`${named} called for`);
         } catch (error) {
             ui.notifications.error(error.message);
         }

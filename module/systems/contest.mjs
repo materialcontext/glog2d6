@@ -1,12 +1,21 @@
 /**
- * An attack is one contest, rolled from either end.
+ * An attack is one contest, and the player is the one who rolls it.
  *
- * The rules have the defender roll against an attacker's fixed number, but a
- * table often wants it the other way round -- the GM rolls the monster's
- * attack and the players sit still. Both are the same contest: one side rolls
- * 2d6 and adds what they would add, the other stands on `6 + what they would
- * add`. Which side rolls decides nothing about the outcome, so neither is
- * modelled as the primary one.
+ * Both sides of a contest are the same shape: one side rolls 2d6 and adds
+ * what it would add, the other stands on `7 + what it would add`. Which side
+ * picks up the dice changes nothing about the odds, so the table gets to
+ * decide it, and the table's answer is: **the player always rolls.**
+ *
+ * A monster therefore never rolls. It presents two fixed numbers -- what it
+ * hits at and what it is hit at -- and the player rolls against whichever one
+ * the situation calls for. The monster attacks by the player rolling a
+ * defence against its fixed Attack; the player attacks by rolling against its
+ * fixed Defence.
+ *
+ * That buys three things. The GM stops rolling dice nobody is waiting for.
+ * Every roll at the table belongs to somebody who cares about it. And a
+ * monster's stat block becomes two numbers a GM can write by hand, instead of
+ * a level and an armour value to be reverse-engineered.
  *
  * Pure: no Foundry globals, no documents. What comes in is numbers and what
  * goes out is an outcome, so the arithmetic that decides whether someone was
@@ -60,6 +69,43 @@ export function defenseModifier(system = {}, weaponType = "melee") {
     return num(against ?? defense.total);
 }
 
+/**
+ * The two numbers a creature presents when it is not the one rolling.
+ *
+ * A GM may write them outright -- `system.opposition.attack` and
+ * `.defense`, the numbers as they appear on a stat block -- and otherwise
+ * they are derived from whatever the sheet already has, so an existing actor
+ * needs no editing to be used this way.
+ */
+export function presentedAttack(system = {}) {
+    const written = num(system?.opposition?.attack);
+    if (written > 0) return written;
+
+    const attack = system?.combat?.attack ?? {};
+    return staticTarget(num(attack.value) + num(attack.bonus));
+}
+
+export function presentedDefense(system = {}, weaponType = "melee") {
+    const written = num(system?.opposition?.defense);
+    if (written > 0) return written;
+    return staticTarget(defenseModifier(system, weaponType));
+}
+
+/**
+ * Which side of a contest picks up the dice.
+ *
+ * A player-owned actor always rolls. With a player on both ends or neither,
+ * the side the caller already named rolls, because then there is nobody to
+ * prefer.
+ */
+export function rollingSide(attacker, defender) {
+    const attackerIsPlayer = Boolean(attacker?.hasPlayerOwner);
+    const defenderIsPlayer = Boolean(defender?.hasPlayerOwner);
+
+    if (attackerIsPlayer === defenderIsPlayer) return null;
+    return attackerIsPlayer ? CONTEST.ATTACK : CONTEST.DEFENSE;
+}
+
 /** Strength is added to damage in the hand, not at a distance. */
 export function addsStrength(weaponType) {
     const type = String(weaponType ?? "melee").toLowerCase();
@@ -91,6 +137,9 @@ export const OUTCOME_LABELS = Object.freeze({
  * @param {string}  contest.mode             Which side rolled: CONTEST.ATTACK or CONTEST.DEFENSE.
  * @param {number}  contest.rollTotal        What the rolling side scored.
  * @param {number}  contest.opponentModifier What the still side adds.
+ * @param {number}  [contest.opponentTarget] The number the still side presents
+ *                                           outright, when it has one written
+ *                                           down. Used in place of 7 + modifier.
  * @param {boolean} [contest.doubleSixes]
  * @param {boolean} [contest.snakeEyes]
  * @param {string}  [contest.weaponType]
@@ -102,13 +151,15 @@ export function resolveContest({
     mode = CONTEST.ATTACK,
     rollTotal = 0,
     opponentModifier = 0,
+    opponentTarget = null,
     doubleSixes = false,
     snakeEyes = false,
     weaponType = "melee",
     strMod = 0
 } = {}) {
     const attacking = mode !== CONTEST.DEFENSE;
-    const target = staticTarget(opponentModifier);
+    const written = num(opponentTarget);
+    const target = written > 0 ? written : staticTarget(opponentModifier);
 
     // The attacker's margin over the defender, however it was arrived at.
     const margin = attacking ? num(rollTotal) - target : target - num(rollTotal);

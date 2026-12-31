@@ -2,6 +2,43 @@
       you -- the two halves of the same question, so they share a column. --}}
 <section class="glog-col glog-col-character">
 
+    {{!-- The counts six features already ask you to keep in your head. --}}
+    {{#if tracks.length}}
+    <div class="glog-panel">
+        <header class="glog-panel-head">
+            <span class="glog-panel-title">Tracks</span>
+        </header>
+        <div class="glog-panel-body">
+            {{#each tracks as |entry|}}
+            <div class="glog-track" data-item-id="{{entry.id}}" title="{{entry.track.note}}">
+                <div class="glog-track-head">
+                    <span class="glog-track-label">{{entry.track.label}}</span>
+                    <span class="glog-track-source">{{entry.name}}</span>
+                </div>
+                <div class="glog-track-body">
+                    {{#if entry.pips.length}}
+                    <span class="glog-pips">
+                        {{#each entry.pips as |pip|}}
+                        <span class="glog-pip{{#unless pip.filled}} is-spent{{/unless}}"></span>
+                        {{/each}}
+                    </span>
+                    {{else}}
+                    <span class="glog-track-count">{{entry.track.value}}</span>
+                    {{/if}}
+                    <span class="glog-track-step">
+                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="-1"
+                            title="Spend one" {{#unless entry.canSpend}}disabled{{/unless}}>&minus;</button>
+                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="1"
+                            title="Take one" {{#unless entry.canGain}}disabled{{/unless}}>+</button>
+                    </span>
+                </div>
+                <div class="glog-track-note">{{entry.resetLabel}}</div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
+
     <div class="glog-panel glog-panel-grow">
         <header class="glog-panel-head">
             <span class="glog-panel-title">Features</span>

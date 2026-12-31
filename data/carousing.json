@@ -1,0 +1,84 @@
+{
+    "carousing": [
+        {
+            "roll": 1,
+            "result": "You are arrested, and the charge is procedural rather than criminal. Someone has filed something about you. A night in a cell, a fine of 2d6 x 10 silver, and a clerk who now knows your name and has written it down twice."
+        },
+        {
+            "roll": 2,
+            "result": "You gambled against someone who does not lose. You owe 3d6 x 10 silver to a house that does not send letters. They will send a person, and the person will be polite."
+        },
+        {
+            "roll": 3,
+            "result": "You said something true about someone powerful, loudly, in a room with a window. You do not remember saying it. Three people do, and one of them was paid to be there."
+        },
+        {
+            "roll": 4,
+            "result": "You wake up wearing somebody else's coat. In the lining: a key, a lock of hair, and a billet for a regiment that was disbanded before you were born. Somebody wants it back."
+        },
+        {
+            "roll": 5,
+            "result": "A fight. You won, which is the problem: the man you put down has a sister, a title, and no sense of proportion. Take a wound and an enemy."
+        },
+        {
+            "roll": 6,
+            "result": "You spent it all and then some. Lose everything you brought and another 1d6 x 10 silver you did not have. On the other hand, the whole street knows your name, and reacts to you one band better until it wears off."
+        },
+        {
+            "roll": 7,
+            "result": "You drank with a man who could not be drunk and did not eat. He was very good company. He knows where you sleep now, and he has never once crossed the threshold uninvited, which he mentions."
+        },
+        {
+            "roll": 8,
+            "result": "An old soldier recognises your coat and buys the night. He served under someone you have heard of. He tells you what happened to them, and it does not match the official account at all."
+        },
+        {
+            "roll": 9,
+            "result": "You woke in the wrong house. The family were courteous about it. They are owed a favour now, and they are the sort who keep count."
+        },
+        {
+            "roll": 10,
+            "result": "Nothing happened. You rested, ate properly, and slept in a bed. Remove one point of exhaustion and begin the next delve with everything full. This is rarer than it sounds."
+        },
+        {
+            "roll": 11,
+            "result": "You talked shop with a quartermaster. One requisition goes through that should not have: take any one ordinary piece of equipment, free, with paperwork that is almost in order."
+        },
+        {
+            "roll": 12,
+            "result": "A rumour, and it is true. The GM tells you one real thing about the next place you are going. You will not be sure it is true until you are standing in it."
+        },
+        {
+            "roll": 13,
+            "result": "You were seen being kind to somebody who could do nothing for you. Word gets round. Permanent +1 on reaction rolls with servants, rankers and the poor, until you are seen doing the opposite."
+        },
+        {
+            "roll": 14,
+            "result": "Someone tried to recruit you, and would not say for whom. They left a token and an address. The address exists. The token is not currency anywhere you know."
+        },
+        {
+            "roll": 15,
+            "result": "You win at cards against somebody who can afford it. Gain 2d6 x 10 silver and the quiet enmity of a person who smiles about it."
+        },
+        {
+            "roll": 16,
+            "result": "A hireling you treated well tells their friends. One new henchman presents themselves in the morning, already loyal at 5, already carrying their own kit."
+        },
+        {
+            "roll": 17,
+            "result": "You spend the night arguing about something that does not matter with someone who turns out to matter a great deal. Gain a contact in an institution of the GM's choosing. They think you are clever and are not sure they like you."
+        },
+        {
+            "roll": 18,
+            "result": "You find a thing you lost years ago in the hands of a stranger, who is happy to sell it back. They do not know what it is. You are not certain either, any more."
+        },
+        {
+            "roll": 19,
+            "result": "Someone pays your bill, all of it, and is gone before you can ask. The innkeeper describes them. The description matches somebody you have already met, in a way that does not work."
+        },
+        {
+            "roll": 20,
+            "result": "You are invited somewhere you have no business being, for a date some weeks off, by someone who will not be refused. The invitation is good for one guest. It is not a trap, exactly."
+        }
+    ]
+}

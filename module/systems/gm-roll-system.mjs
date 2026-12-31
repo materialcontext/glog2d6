@@ -14,15 +14,22 @@
  */
 
 import {
+    FULFILMENT,
     ROLL_TYPES as REQUEST_TYPES,
     SKILL_ATTRS,
     isComplete,
+    normaliseFulfilment,
+    normaliseTypes,
     mayRollFor,
     requestDamage,
     rollSpec,
     succeeded
 } from "./roll-requests.mjs";
 import { reconRow, reconSummary, rollRecon } from "./recon-system.mjs";
+import { audienceBonus, reactionResult } from "./reaction.mjs";
+import { BREAK_RESULTS, MORALE_TRIGGERS, moraleCheck, moraleScore } from "./morale.mjs";
+import { CONTEST, presentedAttack, presentedDefense, resolveContest } from "./contest.mjs";
+import { firePrompt } from "./prompts.mjs";
 import { actorFrom } from "./actor-ref.mjs";
 import { damageSource, withTable, woundTableFor } from "./damage-source.mjs";
 import { RELAY, askTheGM, listenForRelays, onlyTheGMCan } from "./gm-relay.mjs";
@@ -46,7 +53,16 @@ const BEHAVIOUR = {
         // The offered wounds are the outcome; a table of totals underneath
         // them would only be in the way.
         onComplete: null
-    }
+    },
+    // A reaction total on its own says nothing. The band is the result, so
+    // the row carries it, and the ranked summary is suppressed: there is no
+    // league table of how the world feels.
+    reaction: { row: reactionRow, onComplete: null },
+    morale: { row: moraleRow, onComplete: null },
+    // The player rolled; the opponent stood on a written number. The row is
+    // the outcome of that contest, not the total that produced it.
+    attack: { row: (result, request) => contestRow(result, request, CONTEST.ATTACK), onComplete: null },
+    defense: { row: (result, request) => contestRow(result, request, CONTEST.DEFENSE), onComplete: null }
 };
 
 export const ROLL_TYPES = Object.freeze(Object.fromEntries(
@@ -90,21 +106,145 @@ function traumaRow(result, request) {
         </button>`;
 }
 
+/**
+ * A reaction result reads as a disposition, not a number: the band, what it
+ * means, and what the party's side of it was made of, so nobody has to take
+ * the modifier on trust.
+ */
+function reactionRow(result, request) {
+    const audience = request?.params?.audience ?? "";
+    const { reasons } = audienceBonus(actorFrom(result.actorId), audience);
+    const band = reactionResult(result.total, { audience, reasons });
+
+    return `<div class="p-4 mb-4 section border-primary">
+        <div class="text-bold mb-2">${band.label} <span class="text-muted">(${band.total}${audience ? ` vs ${audience}` : ""})</span></div>
+        <div class="mb-2">${band.summary}</div>
+        <div class="text-small text-muted">${band.hint}</div>
+        ${reasons.length ? `<div class="text-small text-muted mt-2">${reasons.join("<br>")}</div>` : ""}
+    </div>`;
+}
+
+/**
+ * Morale is rolled against the creature's own score, which travels with the
+ * request. Breaking is a decision the GM still makes -- the row offers the
+ * ways out rather than picking one.
+ */
+function moraleRow(result, request) {
+    // A score the GM typed is an override for this one check; otherwise the
+    // creature's own is what it is being asked to hold to.
+    const typed = Number(request?.params?.score);
+    const score = Number.isFinite(typed) && typed > 0 ? typed : moraleScore(actorFrom(result.actorId));
+    const modifier = Number(request?.params?.modifier) || 0;
+    const check = moraleCheck({ total: result.total, score, modifier });
+    const trigger = MORALE_TRIGGERS.find(t => t.key === request?.params?.trigger);
+
+    return `<div class="p-4 mb-4 section ${check.broke ? "border-danger" : "border-success"}">
+        <div class="text-bold mb-2">${result.actorName}: ${check.label}
+            <span class="text-muted">(${check.total} vs ${check.against})</span></div>
+        ${trigger ? `<div class="text-small text-muted mb-2">${trigger.label}</div>` : ""}
+        <div class="mb-2">${check.summary}</div>
+        ${check.broke ? `<div class="text-small text-muted">${BREAK_RESULTS.map(b => `<b>${b.label}</b> &mdash; ${b.summary}`).join("<br>")}</div>` : ""}
+    </div>`;
+}
+
+/**
+ * One row for both ends of a fight, because they are one contest.
+ *
+ * The player rolled. The opponent presented a written number and did not
+ * roll. Which number depends only on who was swinging: the player's attack
+ * meets the opponent's Defence, the player's defence meets its Attack.
+ */
+function contestRow(result, request, mode) {
+    const opponent = actorFrom(request?.params?.opponent);
+    const weaponType = request?.params?.weaponType || "melee";
+    const attacking = mode === CONTEST.ATTACK;
+
+    if (!opponent) {
+        return `${defaultRow(result)}
+            <div class="text-small text-muted">No opponent named &mdash; the roll stands on its own.</div>`;
+    }
+
+    const target = attacking
+        ? presentedDefense(opponent.system, weaponType)
+        : presentedAttack(opponent.system);
+
+    const self = actorFrom(result.actorId);
+    const outcome = resolveContest({
+        mode,
+        rollTotal: result.total,
+        opponentTarget: target,
+        doubleSixes: result.doubleSixes,
+        snakeEyes: result.snakeEyes,
+        weaponType,
+        strMod: attacking ? Number(self?.system?.attributes?.str?.effectiveMod) || 0 : 0
+    });
+
+    const verb = attacking ? "vs Defence" : "vs Attack";
+    const tone = outcome.hit === attacking ? "border-success" : "border-danger";
+
+    return `<div class="p-4 mb-4 section ${tone}">
+        <div class="text-bold mb-2">${result.actorName}: ${outcome.label}
+            <span class="text-muted">(${result.total} ${verb} ${target}, ${opponent.name})</span></div>
+        ${outcome.hit ? `<div class="mb-2">Base damage <b>${outcome.baseDamage}</b>, before the weapon die.</div>` : ""}
+    </div>`;
+}
+
 export class GMRollSystem {
     static ROLL_TYPES = ROLL_TYPES;
     static SKILL_ATTRS = SKILL_ATTRS;
 
     constructor() { this.rolls = new Map(); }
 
-    async create(type, actorIds, params = {}) {
+    /**
+     * Call for a roll.
+     *
+     * `types` is one kind of roll or several. Several means the player
+     * chooses: force the door with Strength, or pick the lock, or talk the
+     * guard into opening it -- the GM says what is at stake and the table
+     * decides how to meet it.
+     *
+     * `fulfilment` says who has to answer: everyone named, or any one of
+     * them. The first is a save each; the second is "somebody deal with this".
+     */
+    async create(types, actorIds, params = {}, { fulfilment = FULFILMENT.ALL } = {}) {
         if (!game.user.isGM) throw new Error("GM only");
-        const config = ROLL_TYPES[type];
-        if (!config) throw new Error(`Unknown type: ${type}`);
 
-        const roll = { id: foundry.utils.randomID(), type, config, params, actorIds, results: new Map(), timestamp: Date.now() };
+        const keys = Array.isArray(types) ? types : [types];
+        for (const key of keys) if (!ROLL_TYPES[key]) throw new Error(`Unknown type: ${key}`);
+
+        const options = normaliseTypes(types).map(type => ({
+            type,
+            config: ROLL_TYPES[type],
+            name: ROLL_TYPES[type].name
+        }));
+
+        const roll = {
+            id: foundry.utils.randomID(),
+            options,
+            fulfilment: normaliseFulfilment(fulfilment),
+            // The first option is also the request's own type, so everything
+            // written against a single-type request still reads.
+            type: options[0].type,
+            config: options[0].config,
+            params,
+            actorIds,
+            results: new Map(),
+            timestamp: Date.now()
+        };
         this.rolls.set(roll.id, roll);
         await this._createMessage(roll);
+
+        // A reaction roll is a moment, not just a roll: anyone whose features
+        // bend one is told so while it is still being made.
+        if (options.some(option => option.type === "reaction")) {
+            await firePrompt("reaction", { note: params.audience ? `Speaking to: ${params.audience}` : "" });
+        }
         return roll.id;
+    }
+
+    /** The option a player picked, or the only one there is. */
+    _option(request, type) {
+        return request.options.find(option => option.type === type) ?? request.options[0];
     }
 
     /**
@@ -112,14 +252,15 @@ export class GMRollSystem {
      * that is where the request lives -- so the permission asked about is the
      * clicking user's, not the running client's.
      */
-    async execute(rollId, actorId, user = game.user) {
+    async execute(rollId, actorId, user = game.user, type = null) {
         const roll = this.rolls.get(rollId);
         if (!roll || roll.results.has(actorId)) throw new Error("Invalid roll state");
 
         const actor = game.actors.get(actorId);
         if (!mayRollFor(actor, user)) throw new Error("No permission");
 
-        const result = await this._roll(roll, actor);
+        const option = this._option(roll, type);
+        const result = { ...(await this._roll(roll, actor, option)), option: option.type };
         roll.results.set(actorId, result);
         await this._updateMessage(roll);
 
@@ -130,18 +271,22 @@ export class GMRollSystem {
         return result;
     }
 
-    async _roll(request, actor) {
-        if (request.config.roll) return request.config.roll(actor, request.params);
+    async _roll(request, actor, option = request.options?.[0]) {
+        if (option.config.roll) return option.config.roll(actor, request.params);
 
-        const { formula, data } = rollSpec(request.type, actor, request.params);
-        const rollObj = actor.createRoll(formula, data, request.type);
+        const { formula, data } = rollSpec(option.type, actor, request.params);
+        const rollObj = actor.createRoll(formula, data, option.type);
         await rollObj.evaluate();
 
         return {
             actorId: actor.id,
             actorName: actor.name,
             total: rollObj.total,
-            success: succeeded(request.type, rollObj.total, request.params),
+            // Doubles speak before the total does in a contest, so they have
+            // to survive the trip from the roll to the row.
+            doubleSixes: Boolean(rollObj.isCriticalHit),
+            snakeEyes: Boolean(rollObj.isCriticalFailure),
+            success: succeeded(option.type, rollObj.total, request.params),
             roll: rollObj
         };
     }
@@ -158,30 +303,61 @@ export class GMRollSystem {
         await game.messages.get(roll.messageId)?.update({ content: this._buildContent(roll) });
     }
 
-    /** What the party learns once everyone has rolled. */
+    /**
+     * What the party learns once the request is answered.
+     *
+     * With several kinds of roll offered, each kind sums up its own results:
+     * ranking a save against a skill check would be comparing two different
+     * questions.
+     */
     async _complete(roll) {
-        const content = roll.config.onComplete?.(roll);
-        if (content) await ChatMessage.create({ content });
+        for (const option of roll.options) {
+            const results = new Map(
+                [...roll.results].filter(([, result]) => (result.option ?? roll.type) === option.type)
+            );
+            if (!results.size) continue;
+
+            const content = option.config.onComplete?.({ ...roll, config: option.config, results });
+            if (content) await ChatMessage.create({ content });
+        }
     }
 
     _buildContent(roll) {
         const actors = roll.actorIds.map(id => game.actors.get(id)).filter(Boolean);
+        const several = roll.options.length > 1;
+
         const rows = actors.map(actor => {
             const result = roll.results.get(actor.id);
-            if (result) return roll.config.row(result, roll);
+            if (result) return this._option(roll, result.option).config.row(result, roll);
 
-            return `<button type="button" class="btn btn-primary p-4 mb-4 w-full roll-request-btn"
-                            data-roll-id="${roll.id}" data-actor-id="${actor.id}"
-                            ${actor.isOwner ? "" : "disabled"}>${actor.name}</button>`;
+            const buttons = roll.options.map(option => `
+                <button type="button" class="btn btn-primary p-4 roll-request-btn"
+                        data-roll-id="${roll.id}" data-actor-id="${actor.id}" data-option="${option.type}"
+                        ${actor.isOwner ? "" : "disabled"}>${several ? option.name : actor.name}</button>`).join("");
+
+            return several
+                ? `<div class="mb-4"><div class="text-small text-bold mb-2">${actor.name}</div>
+                       <div class="flex flex-gap-4">${buttons}</div></div>`
+                : `<div class="mb-4 w-full">${buttons}</div>`;
         }).join("");
 
         return `<div class="section p-10 border-primary">
-            <h3 class="text-primary mb-8">${roll.config.name}</h3>
+            <h3 class="text-primary mb-8">${roll.options.map(o => o.name).join(" or ")}</h3>
             ${this._describe(roll)}
             ${roll.params.description ? `<div class="text-small mb-8">${roll.params.description}</div>` : ""}
             ${rows}
-            <div class="text-center text-small text-muted">${roll.results.size}/${roll.actorIds.length}</div>
+            <div class="text-center text-small text-muted">${this._tally(roll)}</div>
         </div>`;
+    }
+
+    /** How far along the request is, in the terms its fulfilment uses. */
+    _tally(roll) {
+        if (roll.fulfilment === FULFILMENT.ANY) {
+            return roll.results.size
+                ? "Answered"
+                : `Any one of ${roll.actorIds.length}`;
+        }
+        return `${roll.results.size}/${roll.actorIds.length}`;
     }
 
     /** The GM's framing of the request, in the words the type uses. */
@@ -211,9 +387,9 @@ export function initGMRolls() {
     Hooks.on("renderChatMessageHTML", (msg, html) => {
         $(html).find("[data-roll-id]").click(async event => {
             event.preventDefault();
-            const { rollId, actorId } = event.currentTarget.dataset;
+            const { rollId, actorId, option } = event.currentTarget.dataset;
             try {
-                await requestRoll(rollId, actorId);
+                await requestRoll(rollId, actorId, option);
                 event.currentTarget.disabled = true;
                 event.currentTarget.textContent = "Rolled";
             } catch (error) {
@@ -229,7 +405,7 @@ export function initGMRolls() {
     // Answering a request is the GM's to do: the request lives in their
     // memory, so a player executing it locally found nothing there.
     onlyTheGMCan(RELAY.EXECUTE_REQUEST, (data, user) =>
-        game.glog2d6.gmRollSystem.execute(data.rollId, data.actorId, user));
+        game.glog2d6.gmRollSystem.execute(data.rollId, data.actorId, user, data.option ?? null));
 
     // Calling for a save is the GM's too, but a blow that lands during a
     // player's own roll has to be able to ask for one.
@@ -278,8 +454,8 @@ export function blowFrom(params = {}) {
 }
 
 /** Answer a request, from whichever client clicked the button. */
-export async function requestRoll(rollId, actorId) {
-    return askTheGM(RELAY.EXECUTE_REQUEST, { rollId, actorId });
+export async function requestRoll(rollId, actorId, option = null) {
+    return askTheGM(RELAY.EXECUTE_REQUEST, { rollId, actorId, option });
 }
 
 /**

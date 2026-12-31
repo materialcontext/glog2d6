@@ -13,6 +13,14 @@
  */
 
 import { initiativeModifier } from "./initiative.mjs";
+import { audienceBonus, speakerModifier } from "./reaction.mjs";
+import { defenseModifier } from "./contest.mjs";
+
+/** Everything a character adds to an attack roll, as one number. */
+function attackTotal(actor) {
+    const attack = actor?.system?.combat?.attack ?? {};
+    return (Number(attack.value) || 0) + (Number(attack.bonus) || 0);
+}
 
 export const SKILL_ATTRS = Object.freeze({
     sneak: "dex", hide: "wis", disguise: "int",
@@ -85,10 +93,62 @@ export const ROLL_TYPES = Object.freeze({
         dc: TRAUMA_DC,
         data: (actor) => ({ con: attributeMod(actor, "con"), trauma: traumaBonus(actor) })
     },
+    /**
+     * The player rolls their attack against the opponent's written Defence.
+     * The opponent never rolls; see systems/contest.
+     */
+    attack: {
+        name: "Attack Roll",
+        fields: ["opponent", "weaponType", "description"],
+        formula: "2d6 + @attack",
+        data: (actor) => ({ attack: attackTotal(actor) })
+    },
+    /**
+     * The player rolls their defence against the opponent's written Attack.
+     * This is how a monster attacks: by the player rolling.
+     */
+    defense: {
+        name: "Defence Roll",
+        fields: ["opponent", "weaponType", "description"],
+        formula: "2d6 + @defense",
+        data: (actor, { weaponType = "melee" } = {}) => ({
+            defense: defenseModifier(actor?.system ?? {}, weaponType)
+        })
+    },
     recon: {
         name: "Recon Check",
         fields: ["location"],
         rolls: "recon"
+    },
+    /**
+     * Rolled for the NPC, about the NPC. The character asked for is the one
+     * doing the talking, so their Charisma, their standing and whatever their
+     * features are worth with this audience are the modifier -- never the
+     * roll. See systems/reaction for why that distinction is the point.
+     */
+    reaction: {
+        name: "Reaction Roll",
+        fields: ["audience", "situation"],
+        formula: "2d6 + @speaker + @situation + @audience",
+        data: (actor, { situation = 0, audience = "" } = {}) => {
+            const speaker = speakerModifier(actor);
+            return {
+                speaker: speaker.cha + speaker.standing - speaker.wounds,
+                situation: Number(situation) || 0,
+                audience: audienceBonus(actor, audience).value
+            };
+        }
+    },
+    /**
+     * Rolled against the creature's own Morale, so the target travels with
+     * the request rather than being a DC the GM types. Over the score and
+     * they break.
+     */
+    morale: {
+        name: "Morale Check",
+        fields: ["trigger", "modifier", "score"],
+        formula: "2d6",
+        data: () => ({})
     }
 });
 
@@ -137,9 +197,54 @@ export function requestDamage(params = {}) {
     return Number.isFinite(damage) && damage > 0 ? damage : 1;
 }
 
-/** Whether everyone asked has now rolled. */
+/**
+ * Who has to answer before a request is done.
+ *
+ * `all` is a roll each -- everyone saves against the gas. `any` is a question
+ * put to the party: somebody get the door open, and whoever is best placed
+ * picks it up. Without `any` the GM has to guess in advance which character
+ * will try, which is the referee making the players' decision for them.
+ */
+export const FULFILMENT = Object.freeze({ ALL: "all", ANY: "any" });
+
+export const FULFILMENT_LABELS = Object.freeze({
+    all: "Everyone rolls",
+    any: "Any one of them"
+});
+
+export function normaliseFulfilment(value) {
+    return value === FULFILMENT.ANY ? FULFILMENT.ANY : FULFILMENT.ALL;
+}
+
+/** One type or several, always as a list of keys this system knows. */
+export function normaliseTypes(types) {
+    const list = (Array.isArray(types) ? types : [types])
+        .map(type => String(type ?? ""))
+        .filter(type => Boolean(ROLL_TYPES[type]));
+    return list.length ? [...new Set(list)] : ["attribute"];
+}
+
+/**
+ * Every input the offered types want, each asked for once.
+ *
+ * A request that offers a save *or* a skill check needs both the attribute
+ * and the skill, because which one matters depends on what the player picks.
+ */
+export function fieldsForTypes(types) {
+    const seen = [];
+    for (const type of normaliseTypes(types)) {
+        for (const field of rollType(type)?.fields ?? []) {
+            if (!seen.includes(field)) seen.push(field);
+        }
+    }
+    return seen;
+}
+
+/** Whether the request has been answered. */
 export function isComplete(request) {
-    return (request?.results?.size ?? 0) >= (request?.actorIds?.length ?? 0);
+    const answered = request?.results?.size ?? 0;
+    if (normaliseFulfilment(request?.fulfilment) === FULFILMENT.ANY) return answered >= 1;
+    return answered >= (request?.actorIds?.length ?? 0);
 }
 
 /**

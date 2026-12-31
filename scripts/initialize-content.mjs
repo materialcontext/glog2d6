@@ -352,7 +352,12 @@ async function createItemsFromData(meleeFolderId, rangedFolderId, ammunitionFold
                     level: 1,
                     description: feature.description,
                     active: true,
-                    prerequisites: "None"
+                    prerequisites: "None",
+                    // When it fires, and what it counts. Both optional; the
+                    // system falls back to systems/feature-triggers and
+                    // systems/tracks by name when they are absent.
+                    trigger: feature.trigger ?? "",
+                    ...(feature.track ? { track: feature.track } : {})
                 },
                 folder: featureFolderId,
                 sort: itemsToCreate.length * 100
@@ -574,7 +579,9 @@ async function createMissingContent() {
                         level: 1,
                         description: feature.description,
                         active: true,
-                        prerequisites: "None"
+                        prerequisites: "None",
+                        trigger: feature.trigger ?? "",
+                        ...(feature.track ? { track: feature.track } : {})
                     },
                     folder: featureFolder.id,
                     sort: 0

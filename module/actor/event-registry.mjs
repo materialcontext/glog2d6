@@ -26,6 +26,7 @@ export class EventHandlerRegistry {
             // UI controls
             { selector: '.rest-btn', event: 'click', handler: 'handleRest' },
             { selector: '.hp-step', event: 'click', handler: 'handleHpStep' },
+            { selector: '.track-step', event: 'click', handler: 'handleTrackStep' },
             { selector: '.class-select', event: 'change', handler: 'handleClassSelect' },
 
             // Item management
@@ -95,7 +96,10 @@ export class ActionHandlerMap {
             'disguise': (event) => this.sheet.rollHandler.handleDisguiseRoll(event),
             'reaction': (event) => this.sheet.rollHandler.handleReactionRoll(event),
             'diplomacy': (event) => this.sheet.rollHandler.handleDiplomacyRoll(event),
-            'intimidate': (event) => this.sheet.rollHandler.handleIntimidateRoll(event)
+            'intimidate': (event) => this.sheet.rollHandler.handleIntimidateRoll(event),
+
+            // The engine: silver carried out becomes experience
+            'bank-haul': (event) => this.sheet.handleBankHaul(event)
         };
     }
 
