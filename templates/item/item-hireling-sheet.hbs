@@ -1,0 +1,70 @@
+{{!-- A retainer, on the sheet of whoever is paying them. Loyalty is the
+      field that matters: it is what the GM rolls against when they are asked
+      to do something nobody hired them to do. --}}
+<div class="sheet-content" data-application-part="body">
+<header class="flex flex-center flex-gap-8 p-10 section mb-10">
+    <img class="item-img" src="{{item.img}}" data-edit="img" data-action="editImage" title="{{item.name}}"
+        height="64" width="64" />
+    <div class="header-fields w-full">
+        <h1 class="charname">
+            <input name="name" type="text" value="{{item.name}}" placeholder="Who they are"
+                class="input text-bold w-full" />
+        </h1>
+    </div>
+</header>
+
+<section class="sheet-body">
+    <div class="form-group flex flex-col flex-gap-2 p-10">
+        <label class="text-small text-bold text-upper text-muted">Hired As</label>
+        <select name="system.role" class="input">
+            {{selectOptions hirelingRoles selected=system.role}}
+        </select>
+    </div>
+
+    <div class="grid-2 flex-gap-8 p-10">
+        <div class="form-group flex flex-col flex-gap-2">
+            <label class="text-small text-bold text-upper text-muted">Loyalty</label>
+            <input name="system.loyalty" type="number" min="0" max="6" value="{{system.loyalty}}" class="input text-center" />
+            <span class="text-small text-muted">{{loyaltyLabel}}</span>
+        </div>
+
+        <div class="form-group flex flex-col flex-gap-2">
+            <label class="text-small text-bold text-upper text-muted">Wage</label>
+            <div class="flex flex-center flex-gap-2">
+                <input name="system.wage" type="number" min="0" value="{{system.wage}}" class="input text-center" />
+                <span class="text-small text-muted">s/day</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2 flex-gap-8 p-10">
+        <div class="form-group flex flex-col flex-gap-2">
+            <label class="text-small text-bold text-upper text-muted">Carrying</label>
+            <input name="system.carried" type="number" min="0" value="{{system.carried}}" class="input text-center" />
+            <span class="text-small text-muted">of their ten slots</span>
+        </div>
+
+        <div class="form-group flex flex-col flex-gap-2">
+            <label class="text-small text-bold text-upper text-muted">Expendable</label>
+            <input name="system.expendable" type="checkbox" {{#if system.expendable}}checked{{/if}} class="clickable" />
+            <span class="text-small text-muted">Calculated Casualties: &minus;1 to their saves, +1 to everyone else's</span>
+        </div>
+    </div>
+
+    <div class="form-group flex flex-col flex-gap-2 p-10">
+        <label class="text-small text-bold text-upper text-muted">Orders</label>
+        <textarea name="system.orders" rows="3" class="input w-full"
+            placeholder="What they were hired to do, and what they will refuse">{{system.orders}}</textarea>
+        <span class="text-small text-muted">
+            {{#if willFight}}Will take risks, as long as nobody is asking them to take more than everyone else.
+            {{else}}Will hold a torch and carry the loot. Will not fight.{{/if}}
+            Asking for anything outside this costs a point of loyalty whether they agree or not.
+        </span>
+    </div>
+
+    <div class="form-group flex flex-col flex-gap-2 p-10">
+        <label class="text-small text-bold text-upper text-muted">Notes</label>
+        <textarea name="system.description" rows="4" class="input w-full">{{system.description}}</textarea>
+    </div>
+</section>
+</div>

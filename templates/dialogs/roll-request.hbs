@@ -4,9 +4,22 @@
 <form autocomplete="off">
     <div class="form-group flex flex-col flex-gap-2">
         <label class="text-small text-bold text-upper text-muted">Call For</label>
-        <select name="type" class="input">
+        <select name="type" class="input" multiple size="8">
             {{#each types as |type|}}
             <option value="{{type.key}}">{{type.name}}</option>
+            {{/each}}
+        </select>
+        <span class="text-small text-muted">
+            Pick more than one to let each player choose how they meet it &mdash; force the door, or pick it, or talk it open.
+        </span>
+    </div>
+
+    {{!-- A save each, or a question put to the party. --}}
+    <div class="form-group flex flex-col flex-gap-2">
+        <label class="text-small text-bold text-upper text-muted">Who Answers</label>
+        <select name="fulfilment" class="input">
+            {{#each fulfilments as |label key|}}
+            <option value="{{key}}">{{label}}</option>
             {{/each}}
         </select>
     </div>
@@ -60,6 +73,27 @@
             <option value="">Whatever the attacker uses</option>
             {{#each tables as |table|}}
             <option value="{{table}}">{{table}}</option>
+            {{/each}}
+        </select>
+    </div>
+
+    {{!-- Attack and defence: the player rolls, the opponent stands on a written number. --}}
+    <div class="form-group flex flex-col flex-gap-2" data-field="opponent" hidden>
+        <label class="text-small text-bold text-upper text-muted">Against</label>
+        <select name="opponent" class="input">
+            <option value="">Nobody &mdash; just the roll</option>
+            {{#each opponents as |opponent|}}
+            <option value="{{opponent.id}}">{{opponent.name}}</option>
+            {{/each}}
+        </select>
+        <span class="text-small text-muted">They do not roll. Their written Attack and Defence are what the player rolls against.</span>
+    </div>
+
+    <div class="form-group flex flex-col flex-gap-2" data-field="weaponType" hidden>
+        <label class="text-small text-bold text-upper text-muted">Kind of Blow</label>
+        <select name="weaponType" class="input">
+            {{#each weaponTypes as |kind|}}
+            <option value="{{kind}}">{{capitalize kind}}</option>
             {{/each}}
         </select>
     </div>

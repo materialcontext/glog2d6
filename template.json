@@ -63,6 +63,13 @@
                         "bonus": 0,
                         "breakdown": []
                     }
+                },
+                "morale": {
+                    "value": 7
+                },
+                "opposition": {
+                    "attack": 0,
+                    "defense": 0
                 }
             }
         },
@@ -160,6 +167,14 @@
             "torch": {
                 "lit": false,
                 "activeTorchId": null
+            },
+            "xp": {
+                "value": 0,
+                "banked": 0
+            },
+            "wealth": {
+                "silver": 0,
+                "hauled": 0
             }
         },
         "hireling": {
@@ -196,7 +211,8 @@
             "spell",
             "torch",
             "note",
-            "wound"
+            "wound",
+            "hireling"
         ],
         "templates": {
             "base": {
@@ -272,7 +288,14 @@
             "level": 1,
             "active": true,
             "prerequisites": "",
-            "reputationType": ""
+            "reputationType": "",
+            "trigger": "",
+            "track": {
+                "enabled": false,
+                "label": "",
+                "value": 0,
+                "max": 0
+            }
         },
         "spell": {
             "description": "",
@@ -302,6 +325,17 @@
                 "speed": 5,
                 "intensity": 2
             }
+        },
+        "hireling": {
+            "templates": [
+                "base"
+            ],
+            "wage": 1,
+            "loyalty": 4,
+            "role": "henchman",
+            "carried": 0,
+            "orders": "",
+            "expendable": false
         }
     }
 }

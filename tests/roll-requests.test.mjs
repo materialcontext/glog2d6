@@ -221,7 +221,7 @@ describe("the system wires it up", () => {
      */
     it("sends a player's click to the GM, who holds the request", () => {
         const gm = read("module/systems/gm-roll-system.mjs");
-        expect(gm).toContain("askTheGM(RELAY.EXECUTE_REQUEST, { rollId, actorId })");
+        expect(gm).toContain("askTheGM(RELAY.EXECUTE_REQUEST, { rollId, actorId, option })");
         expect(gm).toContain("onlyTheGMCan(RELAY.EXECUTE_REQUEST");
 
         const relay = read("module/systems/gm-relay.mjs");

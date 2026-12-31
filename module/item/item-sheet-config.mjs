@@ -45,6 +45,29 @@ export const WEAPON_TYPES = Object.freeze({
     firearm: "Firearm"
 });
 
+/**
+ * What a retainer was hired as. The role is the contract: a henchman holds
+ * torches and will not fight, a mercenary will, and a specialist was hired
+ * for one job and knows it.
+ */
+export const HIRELING_ROLES = Object.freeze({
+    henchman: "Henchman — 1s/day, carries, will not fight",
+    mercenary: "Mercenary — 10s/day, will take risks",
+    specialist: "Specialist — hired for one job",
+    entourage: "Entourage — costs nothing, always around"
+});
+
+/** Loyalty, in the terms the GM has to act on. Six is the ceiling. */
+export const LOYALTY_LABELS = Object.freeze([
+    "Gone at the first opportunity", "Looking for a way out", "Grudging",
+    "Doing the job", "Willing", "Loyal", "Would stand in front of you"
+]);
+
+export function loyaltyLabel(loyalty) {
+    const score = Math.max(0, Math.min(6, Math.floor(Number(loyalty) || 0)));
+    return LOYALTY_LABELS[score];
+}
+
 export const FEATURE_CLASS_SOURCES = Object.freeze({
     "": "No Class",
     Acrobat: "Acrobat",
@@ -269,6 +292,29 @@ export const ITEM_SHEET_CONFIG = Object.freeze({
         choices: () => ({
             woundStates: WOUND_STATE_LABELS,
             bodyParts: Object.fromEntries(BODY_PARTS.map(part => [part, part]))
+        })
+    },
+
+    /**
+     * A retainer is an item on the sheet of whoever hired them, not an actor
+     * of their own.
+     *
+     * The book's hirelings -- wages, loyalty from 0 to 6, ten slots of
+     * someone else's gear, what they will and will not do -- are a whole B/X
+     * loop, and switching the hireling *sheet* off took the loop with it.
+     * Four written class features depend on it: Entourage, Loyal Servants,
+     * Co-conspirator and A Motley Crew, plus Field Promoted's raised limit.
+     *
+     * As an item they come back without the actor-sheet clutter that was the
+     * reason for turning them off, and the person paying them is the person
+     * whose sheet they are on, which is the relationship the rules describe.
+     */
+    hireling: {
+        position: { width: 480, height: 520 },
+        choices: ({ system }) => ({
+            hirelingRoles: HIRELING_ROLES,
+            loyaltyLabel: loyaltyLabel(system.loyalty),
+            willFight: system.role === "mercenary" || system.role === "specialist"
         })
     }
 });

@@ -39,7 +39,8 @@
             "feature": {},
             "spell": {},
             "note": {},
-            "wound": {}
+            "wound": {},
+            "hireling": {}
         },
         "JournalEntryPage": {
             "objective": {

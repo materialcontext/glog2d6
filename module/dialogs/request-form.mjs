@@ -15,9 +15,31 @@ import { ROLL_TYPES, rollTypeOptions } from "../systems/roll-requests.mjs";
 /** Asked for by every kind of request. */
 export const ALWAYS = Object.freeze(["description"]);
 
-/** The inputs one type of request uses. */
-export function fieldsFor(type) {
-    return [...(ROLL_TYPES[type]?.fields ?? []), ...ALWAYS];
+/**
+ * The inputs a request uses: one type's, or the union of several.
+ *
+ * A request that offers a save *or* a skill check has to ask for both the
+ * attribute and the skill, because which one is read depends on what the
+ * player picks when the buttons arrive.
+ */
+export function fieldsFor(types) {
+    const wanted = Array.isArray(types) ? types : [types];
+    const seen = [];
+    for (const type of wanted) {
+        for (const field of ROLL_TYPES[type]?.fields ?? []) {
+            if (!seen.includes(field)) seen.push(field);
+        }
+    }
+    for (const field of ALWAYS) if (!seen.includes(field)) seen.push(field);
+    return seen;
+}
+
+/** What the type control holds, as a list, however the browser gave it. */
+export function selectedTypes(value) {
+    const list = (Array.isArray(value) ? value : [value])
+        .map(type => String(type ?? ""))
+        .filter(type => Boolean(ROLL_TYPES[type]));
+    return list.length ? [...new Set(list)] : [];
 }
 
 const NUMERIC = new Set(["target", "damage", "situation", "modifier", "score"]);
@@ -27,10 +49,10 @@ const NUMERIC = new Set(["target", "damage", "situation", "modifier", "score"]);
  * nothing else. A stale attribute left behind by switching type away from an
  * attribute check should not travel with a recon check.
  */
-export function requestParams(type, data = {}) {
+export function requestParams(types, data = {}) {
     const params = {};
 
-    for (const field of fieldsFor(type)) {
+    for (const field of fieldsFor(types)) {
         const value = data[field];
         if (value === undefined || value === null || value === "") continue;
 
@@ -55,8 +77,12 @@ export function wireRequestFields(root) {
     const select = root.querySelector("[name=type]");
     const groups = [...root.querySelectorAll("[data-field]")];
 
+    const chosen = () => (select?.multiple
+        ? [...select.selectedOptions].map(option => option.value)
+        : [select?.value]);
+
     const refresh = () => {
-        const shown = new Set(fieldsFor(select?.value));
+        const shown = new Set(fieldsFor(chosen()));
         for (const group of groups) group.hidden = !shown.has(group.dataset.field);
     };
 
