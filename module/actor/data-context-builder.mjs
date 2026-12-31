@@ -25,6 +25,8 @@ import {
     woundEffectRows
 } from './sheet-readouts.mjs';
 import { DEFAULT_SHEET_MODE, SHEET_MODES, modeToggleLabel, normalizeMode } from './sheet-mode.mjs';
+import { progress, readyToLevel } from '../systems/advancement.mjs';
+import { RESET_LABELS, canGain, canSpend, pips, tracksFor } from '../systems/tracks.mjs';
 
 export class DataContextBuilder {
     constructor(actor) {
@@ -166,6 +168,23 @@ class ContextEnhancer {
         ];
 
         this.context.hpBar = hpBar(system.hp?.value, system.hp?.max);
+
+        // What the party is actually playing for. Without these two on the
+        // sheet the only quantities a player watches move are combat ones,
+        // and a table optimises for what it can see.
+        this.context.xpBar = progress(system.xp?.value);
+        this.context.readyToLevel = readyToLevel(system);
+        this.context.haul = Math.max(0, Math.floor(Number(system.wealth?.hauled) || 0));
+
+        // The counts six features already ask a player to keep in their head.
+        this.context.tracks = tracksFor(this.actor).map(entry => ({
+            ...entry,
+            pips: pips(entry.track),
+            canSpend: canSpend(entry.track),
+            canGain: canGain(entry.track),
+            resetLabel: RESET_LABELS[entry.track.reset] ?? ""
+        }));
+
         this.context.attributeTiles = attributeTiles(system.attributes);
         this.context.skillChips = skillChips(system.skills);
         this.context.magicDice = magicDicePips(system.magicDiceCurrent, system.magicDiceMax);

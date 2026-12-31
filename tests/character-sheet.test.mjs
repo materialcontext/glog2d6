@@ -524,7 +524,9 @@ describe("the sheet's wiring", () => {
             "attack", "defend", "defend-melee", "defend-ranged",
             "sneak", "hide", "disguise", "reaction", "diplomacy", "intimidate",
             // Bound by class rather than by action name.
-            "heal", "rest", "torch", "trauma", "movement", "toggle-torch"
+            "heal", "rest", "torch", "trauma", "movement", "toggle-torch",
+            // The engine: silver carried out becomes experience.
+            "bank-haul"
         ]);
 
         for (const doc of [render("full", { loaded: true }), render("compact", { loaded: true })]) {

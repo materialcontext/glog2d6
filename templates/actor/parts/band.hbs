@@ -116,5 +116,34 @@
         {{/if}}
     </div>
 
+    {{!-- The engine, where the table can see it move. Silver carried out is
+          experience; it is credited when the haul is banked in downtime, so
+          a party that dies in the last room earned nothing. --}}
+    <div class="glog-readouts">
+        <div class="glog-readout-row{{#if readyToLevel}} is-ready{{/if}}"
+            title="{{xpBar.xp}} experience. {{xpBar.needed}} more to level {{#if editMode}}{{/if}}">
+            <span>XP</span>
+            {{#if editMode}}
+            <input name="system.xp.value" type="number" min="0" value="{{system.xp.value}}"
+                class="glog-readout-input" />
+            {{else}}
+            <span class="glog-readout-value">
+                {{xpBar.xp}}{{#if readyToLevel}} <small>LEVEL UP</small>{{else}}<small>/{{xpBar.next}}</small>{{/if}}
+            </span>
+            {{/if}}
+        </div>
+
+        <div class="glog-readout-row clickable" data-action="bank-haul"
+            title="Silver carried out, not yet banked. Click to bank it as experience.">
+            <span>HAUL</span>
+            {{#if editMode}}
+            <input name="system.wealth.hauled" type="number" min="0" value="{{system.wealth.hauled}}"
+                class="glog-readout-input" />
+            {{else}}
+            <span class="glog-readout-value">{{haul}}<small>s</small></span>
+            {{/if}}
+        </div>
+    </div>
+
     {{> utility-stack }}
 </section>
