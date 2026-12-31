@@ -11,6 +11,14 @@
 
 import { BODY_PARTS, WOUND_STATE_LABELS } from "../systems/wounds.mjs";
 import { BREAKAGE_LABELS, BreakageCalculator } from "../systems/breakage-calculator.mjs";
+import { TRIGGERS } from "../systems/feature-triggers.mjs";
+import { RESET_LABELS } from "../systems/tracks.mjs";
+
+/** The moments a feature can be tagged with, for the feature sheet. */
+export const FEATURE_TRIGGER_CHOICES = Object.freeze(Object.fromEntries([
+    ["", "However the system knows it"],
+    ...TRIGGERS.map(trigger => [trigger.key, trigger.label])
+]));
 
 const TEMPLATE_ROOT = "systems/glog2d6/templates/item";
 
@@ -266,11 +274,16 @@ export const ITEM_SHEET_CONFIG = Object.freeze({
     spell: {},
 
     feature: {
-        position: { height: 560 },
-        choices: ({ name }) => ({
+        position: { height: 680 },
+        choices: ({ name, system }) => ({
             classSources: FEATURE_CLASS_SOURCES,
             featureTemplates: FEATURE_TEMPLATES,
-            isReputationFeature: isReputationFeature(name)
+            isReputationFeature: isReputationFeature(name),
+            // When it fires, and what it counts. Blank means "whatever the
+            // system knows about a feature of this name".
+            featureTriggers: FEATURE_TRIGGER_CHOICES,
+            trackResets: RESET_LABELS,
+            hasTrack: Boolean(system?.track?.enabled)
         })
     },
 

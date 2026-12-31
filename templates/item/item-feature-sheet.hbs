@@ -45,6 +45,48 @@
         </div>
     </div>
 
+    {{!-- When this feature fires. A feature nobody remembers in the moment
+          it is for is text in a panel; tagging it lets the system remind
+          whoever holds it. --}}
+    <div class="form-group flex flex-col flex-gap-2 mt-15">
+        <label for="system.trigger" class="text-small text-bold text-upper text-muted">Fires When</label>
+        <select name="system.trigger" class="input">
+            {{selectOptions featureTriggers selected=system.trigger}}
+        </select>
+    </div>
+
+    {{!-- What it counts, if it counts something. --}}
+    <div class="form-group flex flex-col flex-gap-2 mt-15">
+        <label class="flex flex-center flex-gap-4">
+            <input type="checkbox" name="system.track.enabled" {{#if system.track.enabled}}checked{{/if}}
+                class="clickable" />
+            <span class="text-small text-bold text-upper text-muted">Keeps a Track</span>
+        </label>
+    </div>
+
+    {{#if hasTrack}}
+    <div class="grid-2 flex-gap-8">
+        <div class="form-group flex flex-col flex-gap-2">
+            <label for="system.track.label" class="text-small text-bold text-upper text-muted">What It Counts</label>
+            <input type="text" name="system.track.label" value="{{system.track.label}}"
+                placeholder="Expendable, Facts, Packages" class="input" />
+        </div>
+
+        <div class="form-group flex flex-col flex-gap-2">
+            <label for="system.track.max" class="text-small text-bold text-upper text-muted">Ceiling</label>
+            <input type="text" name="system.track.max" value="{{system.track.max}}"
+                placeholder="A number, or templates" class="input text-center" />
+        </div>
+    </div>
+
+    <div class="form-group flex flex-col flex-gap-2">
+        <label for="system.track.reset" class="text-small text-bold text-upper text-muted">Resets</label>
+        <select name="system.track.reset" class="input">
+            {{selectOptions trackResets selected=system.track.reset}}
+        </select>
+    </div>
+    {{/if}}
+
     {{#if isReputationFeature}}
     <div class="form-group flex flex-col flex-gap-2 mt-15">
         <label for="system.reputationType" class="text-small text-bold text-upper text-muted">Reputation Type</label>
