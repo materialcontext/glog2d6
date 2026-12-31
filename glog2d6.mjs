@@ -406,11 +406,36 @@ for (const hook of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJ
 }
 
 // GM Chat Commands
+//
+// The clock, the oracles and the prompts are all things a GM reaches for
+// mid-sentence, so they get one word each rather than a dialog to open.
+const GM_COMMANDS = Object.freeze({
+    "/recon": () => game.glog2d6.rollRequest("recon"),
+    "/reaction": () => game.glog2d6.rollRequest("reaction"),
+    "/morale": () => game.glog2d6.rollRequest("morale"),
+    "/turn": () => game.glog2d6.delve.turn({ kind: "explore" }),
+    "/search": () => game.glog2d6.delve.turn({ kind: "search" }),
+    "/loud": () => game.glog2d6.delve.turn({ kind: "force", noisy: true }),
+    "/rest": () => game.glog2d6.delve.turn({ kind: "rest" }),
+    "/clock": () => game.glog2d6.delve.clock(),
+    "/delve": () => game.glog2d6.delve.reset(),
+    // Where tonight does each of their features become the answer?
+    "/audit": () => game.glog2d6.promptAudit()
+});
+
 Hooks.on("chatMessage", (log, msg) => {
     if (!game.user.isGM) return;
 
-    if (msg === "/recon") {
-        game.glog2d6.rollRequest("recon");
+    const typed = String(msg ?? "").trim();
+    if (GM_COMMANDS[typed]) {
+        GM_COMMANDS[typed]();
+        return false;
+    }
+
+    // `/prompt structure`, and the rest of the moments by name.
+    const prompt = typed.match(/^\/prompt\s+([\w-]+)\s*(.*)$/);
+    if (prompt) {
+        game.glog2d6.prompt(prompt[1], { note: prompt[2] });
         return false;
     }
 });
