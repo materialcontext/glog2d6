@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
     ROLL_TYPES,
     SKILL_ATTRS,
-    TRAUMA_DC,
+    SAVE_DC, TRAUMA_DC,
     isComplete,
     mayRollFor,
     requestDamage,
@@ -134,6 +134,20 @@ describe("whether a roll was enough", () => {
         expect(succeeded("trauma", TRAUMA_DC)).toBe(true);
         expect(succeeded("trauma", TRAUMA_DC - 1)).toBe(false);
         expect(succeeded("trauma", 9, { target: 2 })).toBe(false);
+    });
+
+    /** Every save is against 10, and the GM does not get to nudge that either. */
+    it("holds every save to the one difficulty", () => {
+        expect(SAVE_DC).toBe(10);
+        expect(succeeded("save", SAVE_DC)).toBe(true);
+        expect(succeeded("save", SAVE_DC - 1)).toBe(false);
+        // A trauma save is a save, so the two cannot drift apart.
+        expect(TRAUMA_DC).toBe(SAVE_DC);
+    });
+
+    it("does not ask the GM for a save difficulty it would ignore", () => {
+        expect(ROLL_TYPES.save.fields).not.toContain("target");
+        expect(succeeded("save", 9, { target: 2 })).toBe(false);
     });
 
     it("uses the target the GM named for anything else", () => {

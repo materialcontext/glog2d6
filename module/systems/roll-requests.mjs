@@ -28,7 +28,16 @@ export const SKILL_ATTRS = Object.freeze({
 });
 
 /** The target a trauma save has to beat. */
-export const TRAUMA_DC = 10;
+/**
+ * The difficulty of a save, and there is only one.
+ *
+ * Every save in the game is made against this number -- house rule, replacing
+ * the written "the difficulty for a save is always 11". A trauma save is a
+ * save, so it answers to the same constant rather than carrying its own; the
+ * two were separate numbers that happened to agree, which is how they drift.
+ */
+export const SAVE_DC = 10;
+export const TRAUMA_DC = SAVE_DC;
 
 function attributeMod(actor, key) {
     return Number(actor?.system?.attributes?.[key]?.effectiveMod) || 0;
@@ -57,7 +66,8 @@ export const ROLL_TYPES = Object.freeze({
     },
     save: {
         name: "Save",
-        fields: ["attribute", "target"],
+        fields: ["attribute"],
+        dc: SAVE_DC,
         formula: "2d6 + @mod + @save",
         data: (actor, { attribute }) => ({
             mod: attributeMod(actor, attribute),
