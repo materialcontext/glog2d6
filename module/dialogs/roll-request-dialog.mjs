@@ -1,5 +1,5 @@
 // module/dialogs/roll-request-dialog.mjs
-import { ROLL_TYPES, SKILL_ATTRS } from "../systems/roll-requests.mjs";
+import { ROLL_TYPES, SKILL_ATTRS, DEFAULT_SAVE_ATTRIBUTE} from "../systems/roll-requests.mjs";
 import { REACTION_MODIFIERS } from "../systems/reaction.mjs";
 import { MORALE_GUIDE, MORALE_TRIGGERS } from "../systems/morale.mjs";
 import { actorChoices, selectedActorIds, wireActorPicker } from "./actor-picker.mjs";
@@ -40,6 +40,15 @@ export class RollRequestDialog extends FormApplication {
         return {
             types: typeChoices(),
             attributes: ATTRIBUTES,
+            // Built here rather than compared in the template: this dialog's
+            // Handlebars has neither an `eq` nor a `selectOptions` helper.
+            attributeChoices: ATTRIBUTES.map(a => ({
+                key: a,
+                label: a.toUpperCase(),
+                selected: a === DEFAULT_SAVE_ATTRIBUTE
+            })),
+            // Prefilled for a save; the GM can still pick another.
+            defaultAttribute: DEFAULT_SAVE_ATTRIBUTE,
             skills: Object.keys(SKILL_ATTRS),
             actors: actorChoices(game.actors),
             attackers: this._attackers(),

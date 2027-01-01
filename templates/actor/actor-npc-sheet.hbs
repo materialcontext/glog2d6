@@ -1,0 +1,155 @@
+<!-- templates/actor/actor-npc-sheet.hbs -->
+{{!-- A statblock, read at a glance mid-combat. Every field is live: a GM
+      builds a creature in one pass and there is no play mode to switch to. --}}
+<form class="{{cssClass}} glog-npc-sheet" autocomplete="off">
+
+    <header class="glog-npc-header flex flex-gap-8">
+        <img src="{{actor.img}}" alt="{{actor.name}}" data-edit="img" data-action="editImage"
+            class="glog-npc-portrait" title="{{actor.name}}" />
+
+        <div class="flex flex-col flex-gap-4 flex-1 min-w-0">
+            <input name="name" type="text" value="{{actor.name}}" placeholder="Creature"
+                class="input text-bold w-full glog-npc-name" />
+
+            <div class="flex flex-gap-6">
+                <label class="glog-npc-field">
+                    <span class="glog-npc-label">HD</span>
+                    <input type="number" name="system.details.hd" value="{{system.details.hd}}"
+                        class="input text-center" />
+                </label>
+                <label class="glog-npc-field">
+                    <span class="glog-npc-label">Size</span>
+                    <input type="text" name="system.details.size" value="{{system.details.size}}"
+                        class="input text-center" placeholder="medium" />
+                </label>
+            </div>
+        </div>
+    </header>
+
+    {{!-- The four numbers a contest needs. Attack and defence are printed
+          rather than derived: a creature has no class level to take attack
+          from and no armour items to take defence from. --}}
+    <section class="glog-npc-block">
+        <div class="glog-npc-stats">
+            <label class="glog-npc-stat">
+                <span class="glog-npc-label">HP</span>
+                <span class="flex flex-gap-2 flex-center">
+                    <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="input text-center" />
+                    <span class="text-muted">/</span>
+                    <input type="number" name="system.hp.max" value="{{system.hp.max}}" class="input text-center" />
+                </span>
+            </label>
+
+            <label class="glog-npc-stat">
+                <span class="glog-npc-label">Attack</span>
+                <input type="number" name="system.opposition.attack" value="{{system.opposition.attack}}"
+                    class="input text-center" />
+            </label>
+
+            <label class="glog-npc-stat">
+                <span class="glog-npc-label">Defence</span>
+                <input type="number" name="system.opposition.defense" value="{{system.opposition.defense}}"
+                    class="input text-center" />
+            </label>
+
+            <label class="glog-npc-stat">
+                <span class="glog-npc-label">Morale</span>
+                <input type="number" name="system.morale.value" value="{{system.morale.value}}"
+                    class="input text-center" />
+            </label>
+        </div>
+
+        {{!-- What the morale number means, so 7 is a choice and not a default
+              nobody looked at. --}}
+        <div class="glog-npc-guide text-small text-muted">
+            {{#each moraleGuide}}<span class="glog-npc-guide-row">{{score}} {{label}}</span>{{/each}}
+        </div>
+    </section>
+
+    <section class="glog-npc-block">
+        <div class="glog-npc-attrs">
+            {{#each system.attributes as |attr key|}}
+            <label class="glog-npc-attr">
+                <span class="glog-npc-label">{{key}}</span>
+                <input type="number" name="system.attributes.{{key}}.value" value="{{attr.value}}"
+                    class="input text-center" />
+            </label>
+            {{/each}}
+        </div>
+    </section>
+
+    <section class="glog-npc-block">
+        {{!-- The wound table this creature's blows draw from. On a character
+              sheet this hides inside the wounds panel in edit mode; here it is
+              a statblock field, because it is what the creature does to you. --}}
+        <label class="flex flex-col flex-gap-2">
+            <span class="glog-npc-label">Wound Table</span>
+            <input type="text" name="system.woundTable" value="{{system.woundTable}}"
+                class="input" placeholder="Leave blank for the default" />
+        </label>
+
+        {{!-- Reaction rolls match on these words, so Field Promoted can find
+              them. Free text: "enlisted, desperate" works. --}}
+        <label class="flex flex-col flex-gap-2 mt-8">
+            <span class="glog-npc-label">Audience</span>
+            <input type="text" name="system.details.audience" value="{{system.details.audience}}"
+                class="input" placeholder="enlisted, soldier, ranker, desperate, common" />
+        </label>
+    </section>
+
+    {{!-- Magic: the one player subsystem a creature can have. Hidden until
+          the GM gives it a die. --}}
+    <section class="glog-npc-block">
+        <div class="flex flex-gap-6">
+            <label class="glog-npc-field">
+                <span class="glog-npc-label">MD</span>
+                <span class="flex flex-gap-2 flex-center">
+                    <input type="number" name="system.magicDiceCurrent" value="{{system.magicDiceCurrent}}"
+                        class="input text-center" />
+                    <span class="text-muted">/</span>
+                    <input type="number" name="system.magicDiceMax" value="{{system.magicDiceMax}}"
+                        class="input text-center" />
+                </span>
+            </label>
+
+            {{#if isCaster}}
+            <label class="glog-npc-field flex-1">
+                <span class="glog-npc-label">School</span>
+                <input type="text" name="system.details.school" value="{{system.details.school}}"
+                    class="input" placeholder="{{school}}" />
+            </label>
+            {{/if}}
+        </div>
+
+        {{#if isCaster}}
+        <div class="flex flex-between flex-center mt-8">
+            <span class="glog-npc-label">Spells</span>
+            <a class="item-create clickable" data-type="spell" title="Add a spell">+</a>
+        </div>
+
+        <ol class="glog-npc-spells">
+            {{#each spells as |spell|}}
+            <li class="glog-npc-spell flex flex-between flex-center" data-item-id="{{spell.id}}">
+                <span class="item-edit clickable flex-1 min-w-0">{{spell.name}}</span>
+                <span class="flex flex-gap-2">
+                    <a class="clickable" data-action="cast-spell" data-dice="1" title="Cast with 1 MD">1</a>
+                    <a class="clickable" data-action="cast-spell" data-dice="2" title="Cast with 2 MD">2</a>
+                    <a class="clickable" data-action="cast-spell" data-dice="3" title="Cast with 3 MD">3</a>
+                    <a class="item-delete clickable text-danger" title="Remove">&times;</a>
+                </span>
+            </li>
+            {{/each}}
+        </ol>
+        {{/if}}
+    </section>
+
+    {{!-- A creature's interesting half is not numeric. --}}
+    <section class="glog-npc-block flex-1">
+        <label class="flex flex-col flex-gap-2 h-full">
+            <span class="glog-npc-label">Notes</span>
+            <textarea name="system.details.notes" class="input glog-npc-notes"
+                placeholder="Tactics, what it wants, what it knows, what it will trade.">{{system.details.notes}}</textarea>
+        </label>
+    </section>
+
+</form>

@@ -63,7 +63,7 @@
                 "range": "Touch",
                 "duration": "[sum] minutes",
                 "components": "V, S",
-                "description": "Creatures take [dice]² damage, save for half, and show physical (but not mechanical) signs of aging (white hair, wrinkles, but no loss of strength). Objects are aged according to how many dice are invested: [sum] weeks (1D) / [sum] months (2D) / [sum] years (3D+). Books sprout into mold, wood becomes soggy, lamps run out of fuel and grow cold, and stone is entirely unaffected. Undead are not damaged, and are instead healed for [sum] + [dice] HP."
+                "description": "Creatures take [dice]² damage, save for half, and show physical (but not mechanical) signs of aging (white hair, wrinkles, but no loss of strength). Objects are aged according to how many [dice] are invested: [sum] weeks (1D) / [sum] months (2D) / [sum] years (3D+). Books sprout into mold, wood becomes soggy, lamps run out of fuel and grow cold, and stone is entirely unaffected. Undead are not damaged, and are instead healed for [sum] + [dice] HP."
             }
         },
         {
@@ -74,7 +74,7 @@
                 "range": "[dice] × 10'",
                 "duration": "Sustainable",
                 "components": "V, S, M (scrying focus)",
-                "description": "You conjure an invisible sensor to a point in space that you designate. You do not have to have line of sight to cast it. If you can see invisible things, the sensor is a duplicate of your eye. As long as you maintain concentration, you can see through this sensor with your normal senses. This spell requires something to scry on, usually a mirror, quiet pool, clouds, or bonfire. If you invest at least two casting dice, you can also hear through the sensor. If you invest at least three dice, you can also speak through the sensor. If you use an actual crystal ball when casting this spell, the range is instead [dice] miles. Crystal balls are rare enough that they are never offered for sale, but are worth upwards of 3,000c."
+                "description": "You conjure an invisible sensor to a point in space that you designate. You do not have to have line of sight to cast it. If you can see invisible things, the sensor is a duplicate of your eye. As long as you maintain concentration, you can see through this sensor with your normal senses. This spell requires something to scry on, usually a mirror, quiet pool, clouds, or bonfire. At 2D you can also hear through the sensor. At 3D you can also speak through the sensor. If you use an actual crystal ball when casting this spell, the range is instead [dice] miles. Crystal balls are rare enough that they are never offered for sale, but are worth upwards of 3,000c."
             }
         },
         {
@@ -140,7 +140,7 @@
                 "range": "Touch",
                 "duration": "Permanent",
                 "components": "V, S, M (metal object)",
-                "description": "Transform a target metal object however you wish. The size of the affected object and the possible extent of the transformation increases with the number of [dice]: [one] mold a sword-sized object into simple shapes. [two] mold a child-sized object into featureless complex shapes [three] mold a person-sized object into statue-like shapes or break it into multiple large pieces. [four] mold an object the size of an entire wall or floor into many finely machined parts, remove impurities, or shatter it to dust."
+                "description": "Transform a target metal object however you wish. The size of the affected object and the possible extent of the transformation increases with the number of [dice]: 1D mold a sword-sized object into simple shapes. 2D mold a child-sized object into featureless complex shapes 3D mold a person-sized object into statue-like shapes or break it into multiple large pieces. 4D mold an object the size of an entire wall or floor into many finely machined parts, remove impurities, or shatter it to dust."
             }
         },
         {
@@ -228,7 +228,7 @@
                 "range": "20'",
                 "duration": "[sum] minutes",
                 "components": "V, S",
-                "description": "You conjure either (a) a hemisphere that is 5' in diameter for every invested casting die, or (b) a 10' by 10' panel for every invested casting die, which can be arranged in any contiguous formation joined by their edges. For example, three casting dice would allow you to build a 10' by 30' wall. The wall is intangible, but you can control what each side shows. It can be either (a) inky darkness, (b) light out to 30', (c) mirror, or (d) transparency. Both sides do not have to show the same thing, so one side could show a mirror surface while the other can be seen through. You can change these surfaces with a thought."
+                "description": "You conjure either (a) a hemisphere that is 5' in diameter for every invested [dice], or (b) a 10' by 10' panel for every invested [dice], which can be arranged in any contiguous formation joined by their edges. For example, three [dice] would allow you to build a 10' by 30' wall. The wall is intangible, but you can control what each side shows. It can be either (a) inky darkness, (b) light out to 30', (c) mirror, or (d) transparency. Both sides do not have to show the same thing, so one side could show a mirror surface while the other can be seen through. You can change these surfaces with a thought."
             }
         },
         {
@@ -272,7 +272,7 @@
                 "range": "Self",
                 "duration": "[sum] minutes",
                 "components": "V, S",
-                "description": "One [dice]: You can see invisible things. You can see through illusions. Non-magical disguises (such as the ones assassins use) are not penetrated. Two dice: As above, except you can see through magical darkness, and see the true forms of shapeshifters. Three dice: There are also some permanent effects: You can forever see invisible things as a slight warping or lensing of light. You know \"there's something over there\" and what size it roughly is, but nothing else. You can tell someone is a spellcaster by looking them in the eyes. The price for this gift is your mind. It is difficult for the human brain to stare at all the etheropelagic lifeforms that surround us, and all the unseen angles of parallel universes. You suffer a permanent loss of 1d6 Wisdom (as you reject the impossible reality you are looking at, and go a tiny bit insane) or 1d6 Charisma (as you accept this transcendental truth and become forever alienated from your fellow humans, who will never understand the truth). (Werewolves are both wolf and human, and appear as a wolf through your left eye and a human through your right eye. Doppelgangers have no true form and appear as a roiling mass of all the people they've been before.)"
+                "description": "1D: You can see invisible things. You can see through illusions. Non-magical disguises (such as the ones assassins use) are not penetrated. 2D: As above, except you can see through magical darkness, and see the true forms of shapeshifters. 3D: There are also some permanent effects: You can forever see invisible things as a slight warping or lensing of light. You know \"there's something over there\" and what size it roughly is, but nothing else. You can tell someone is a spellcaster by looking them in the eyes. The price for this gift is your mind. It is difficult for the human brain to stare at all the etheropelagic lifeforms that surround us, and all the unseen angles of parallel universes. You suffer a permanent loss of 1d6 Wisdom (as you reject the impossible reality you are looking at, and go a tiny bit insane) or 1d6 Charisma (as you accept this transcendental truth and become forever alienated from your fellow humans, who will never understand the truth). (Werewolves are both wolf and human, and appear as a wolf through your left eye and a human through your right eye. Doppelgangers have no true form and appear as a roiling mass of all the people they've been before.)"
             }
         }
     ]

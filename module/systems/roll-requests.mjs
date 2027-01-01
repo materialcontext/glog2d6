@@ -28,7 +28,38 @@ export const SKILL_ATTRS = Object.freeze({
 });
 
 /** The target a trauma save has to beat. */
-export const TRAUMA_DC = 10;
+/**
+ * The difficulty of a save, and there is only one.
+ *
+ * Every save in the game is made against this number -- house rule, replacing
+ * the written "the difficulty for a save is always 11". A trauma save is a
+ * save, so it answers to the same constant rather than carrying its own; the
+ * two were separate numbers that happened to agree, which is how they drift.
+ */
+export const SAVE_DC = 10;
+export const TRAUMA_DC = SAVE_DC;
+
+/**
+ * The attribute a save uses when the spell does not name one.
+ *
+ * "Charisma is used for most saves against strange magic". Sixteen spells say
+ * only "Save", so without a default the GM picked an attribute at the table
+ * each time and the same spell resolved differently depending on who ran it.
+ * A spell that names its own attribute -- Keep Still's "Str Save" -- overrides
+ * this, which is the point of naming one.
+ */
+export const DEFAULT_SAVE_ATTRIBUTE = "cha";
+
+/**
+ * Which attribute this save is made with.
+ *
+ * @param {object} params
+ * @returns {string}
+ */
+export function saveAttribute(params = {}) {
+    const named = String(params?.attribute ?? "").toLowerCase();
+    return named || DEFAULT_SAVE_ATTRIBUTE;
+}
 
 function attributeMod(actor, key) {
     return Number(actor?.system?.attributes?.[key]?.effectiveMod) || 0;
@@ -57,12 +88,16 @@ export const ROLL_TYPES = Object.freeze({
     },
     save: {
         name: "Save",
-        fields: ["attribute", "target"],
+        fields: ["attribute"],
+        dc: SAVE_DC,
         formula: "2d6 + @mod + @save",
-        data: (actor, { attribute }) => ({
-            mod: attributeMod(actor, attribute),
-            save: Number(actor?.system?.saves?.[attribute]?.bonus) || 0
-        })
+        data: (actor, params) => {
+            const attribute = saveAttribute(params);
+            return {
+                mod: attributeMod(actor, attribute),
+                save: Number(actor?.system?.saves?.[attribute]?.bonus) || 0
+            };
+        }
     },
     skill: {
         name: "Skill Check",

@@ -493,7 +493,7 @@ describe("the sheet's wiring", () => {
     const markup = [
         ...Object.values(SHEETS).map(read),
         ...PARTS.map(read),
-        read("templates/actor/actor-hireling-sheet.hbs")
+        read("templates/actor/actor-npc-sheet.hbs")
     ].join("\n");
 
     it("has handlers for everything it registers", async () => {
@@ -700,8 +700,9 @@ describe("the sheets that are not characters", () => {
         expect(css).not.toMatch(/\.window-app\.glog2d6 \.window-content/);
     });
 
-    it("keeps the hireling template off the new parts", () => {
-        for (const file of ["templates/actor/actor-hireling-sheet.hbs"]) {
+    it("keeps the NPC statblock off the character parts", () => {
+        // A statblock is not a character sheet with things taken away.
+        for (const file of ["templates/actor/actor-npc-sheet.hbs"]) {
             expect(read(file), `${file} should not use the character parts`).not.toMatch(/\{\{>\s*(band|tests|panel-)/);
         }
     });

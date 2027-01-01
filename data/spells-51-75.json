@@ -63,7 +63,7 @@
                 "range": "50'",
                 "duration": "[dice] rounds",
                 "components": "V, S (splittable)",
-                "description": "Target phases out, and becomes unable to affect the world in any way except visually. It just floats there like an illusion until the spell concludes. Not even magic can affect the target. If they would be in a solid object when the spell expires, they are harmlessly shunted into the nearest open space. The maximum size of the object depends on how many dice are invested in the spell: human (1D) / ogre (2D) / dragon (3D) / ship (4D)."
+                "description": "Target phases out, and becomes unable to affect the world in any way except visually. It just floats there like an illusion until the spell concludes. Not even magic can affect the target. If they would be in a solid object when the spell expires, they are harmlessly shunted into the nearest open space. The maximum size of the object depends on how many [dice] are invested in the spell: human (1D) / ogre (2D) / dragon (3D) / ship (4D)."
             }
         },
         {
@@ -140,7 +140,7 @@
                 "range": "50'",
                 "duration": "[dice] ×2 rounds",
                 "components": "V, S (splittable)",
-                "description": "Can be cast directly on a creature or a 10' × 10' surface. Grease causes held objects to be dropped and moving creatures to fall prone, if a Dex check is failed."
+                "description": "Can be cast directly on a creature or a 10' × 10' surface. Grease causes held objects to be dropped and moving creatures to fall prone. Save negates."
             }
         },
         {
@@ -173,7 +173,7 @@
                 "range": "Touch",
                 "duration": "[dice] hours",
                 "components": "V, S, M (mirror)",
-                "description": "You reach into a mirror-like surface and pull out a copy of an object adjacent to the mirror. The object that you pull out must be within reach of the mirror (as if it were a window), small enough to fit through the mirror (as if it were a window) and light enough for you to pull through with one hand. The mirror object looks and feels exactly like the object it copied. It doesn't copy magical properties. You cannot duplicate living things this way. The mirror object pops like a bubble if it suffers a solid blow (a mirror sword could be used once then vanishes). If you invest at least 4 dice into this spell, it can copy the magical properties of an item, but those magical properties will only function once for up to [sum] minutes and then the object vanishes."
+                "description": "You reach into a mirror-like surface and pull out a copy of an object adjacent to the mirror. The object that you pull out must be within reach of the mirror (as if it were a window), small enough to fit through the mirror (as if it were a window) and light enough for you to pull through with one hand. The mirror object looks and feels exactly like the object it copied. It doesn't copy magical properties. You cannot duplicate living things this way. The mirror object pops like a bubble if it suffers a solid blow (a mirror sword could be used once then vanishes). If you invest at least 4 [dice] into this spell, it can copy the magical properties of an item, but those magical properties will only function once for up to [sum] minutes and then the object vanishes."
             }
         },
         {
@@ -228,7 +228,7 @@
                 "range": "Touch",
                 "duration": "Permanent",
                 "components": "V, S",
-                "description": "True transmutation is impossible. No one's ever been able to do it with magic anyway. But The Pale King got close. Slide your hand over [sum] cubic feet of metal objects. They transmute in the following [dice] ways: [one]: everything, but gold turns to lead [two]: iron turns to glass. It's opaque and fragile. [three]: as [two] and copper and bronze sublimate into a corrosive gas dealing 1d6 damage for [dice] rounds in a 2×[dice]' radius. [four]: as [three] and silver ignites dealing 1d6 damage to anything in contact with it for [dice] rounds."
+                "description": "True transmutation is impossible. No one's ever been able to do it with magic anyway. But The Pale King got close. Slide your hand over [sum] cubic feet of metal objects. They transmute in the following [dice] ways: 1D: everything, but gold turns to lead 2D: iron turns to glass. It's opaque and fragile. 3D: as 2D and copper and bronze sublimate into a corrosive gas dealing 1d6 damage for [dice] rounds in a 2×[dice]' radius. 4D: as 3D and silver ignites dealing 1d6 damage to anything in contact with it for [dice] rounds."
             }
         },
         {
@@ -239,7 +239,7 @@
                 "range": "Touch",
                 "duration": "[sum] hours",
                 "components": "V, S, M (paper)",
-                "description": "You enchant a piece of plant-based paper or parchment to obey your commands. The paper folds into a tiny humanoid shape and follows simple instructions. It can lift nothing heavier than a single coin, but it can write and read. It has [dice] HP, Defense 0, and is destroyed at 0 HP, but takes no damage from bludgeoning weapons. The size of the automaton depends on the dice you invest in the spell. mouse (1D) / dog (2D) / person (3D) / elephant (4D)."
+                "description": "You enchant a piece of plant-based paper or parchment to obey your commands. The paper folds into a tiny humanoid shape and follows simple instructions. It can lift nothing heavier than a single coin, but it can write and read. It has [dice] HP, Defense 0, and is destroyed at 0 HP, but takes no damage from bludgeoning weapons. The size of the automaton depends on the [dice] you invest in the spell. mouse (1D) / dog (2D) / person (3D) / elephant (4D)."
             }
         },
         {

@@ -1,7 +1,7 @@
 import { GLOG2D6Actor } from "./module/actor/actor.mjs";
 import { GLOG2D6Item } from "./module/item/item.mjs";
 import { GLOG2D6ActorSheet } from "./module/actor/actor-sheet.mjs";
-import { GLOG2D6HirelingSheet } from "./module/actor/hireling-sheet.mjs";
+import { GLOG2D6NpcSheet } from "./module/actor/npc-sheet.mjs";
 import { GLOG2D6ItemSheet } from "./module/item/item-sheet.mjs";
 import { ITEM_SHEET_TYPES, itemSheetTemplates } from "./module/item/item-sheet-config.mjs";
 import { SubtleRollReveal } from './module/dice/subtle-roll-reveal.mjs';
@@ -14,6 +14,7 @@ import { blowFrom, initGMRolls } from "./module/systems/gm-roll-system.mjs";
 import { initPrompts } from "./module/systems/prompts.mjs";
 import { initDelve } from "./module/systems/delve-tracker.mjs";
 import { initConditions } from "./module/systems/conditions-tracker.mjs";
+import { initCasting } from "./module/systems/casting-tracker.mjs";
 import { applyDamage, initContestFlow } from "./module/systems/contest-flow.mjs";
 import { actorFrom } from "./module/systems/actor-ref.mjs";
 import { initQuests, questApi } from "./module/quests/quest-system.mjs";
@@ -69,10 +70,10 @@ function registerDocumentSheets() {
         label: "GLOG2D6.SheetLabels.Actor"
     });
 
-    foundry.documents.collections.Actors.registerSheet("glog2d6", GLOG2D6HirelingSheet, {
-        types: ["hireling"],
+    foundry.documents.collections.Actors.registerSheet("glog2d6", GLOG2D6NpcSheet, {
+        types: ["npc"],
         makeDefault: true,
-        label: "GLOG2D6.SheetLabels.Hireling"
+        label: "GLOG2D6.SheetLabels.Npc"
     });
 
     unregisterCoreSheets(foundry.documents.collections.Items, [
@@ -112,6 +113,7 @@ Hooks.once('init', async function() {
     initPrompts();
     initDelve();
     initConditions();
+    initCasting();
     initContestFlow();
 
     // Every kind of request -- a save, a recon check, a trauma save -- is
@@ -255,7 +257,7 @@ Hooks.once("ready", async function() {
         // sheets
         "systems/glog2d6/templates/actor/actor-character-sheet.hbs",
         "systems/glog2d6/templates/actor/actor-character-compact.hbs",
-        "systems/glog2d6/templates/actor/actor-hireling-sheet.hbs",
+        "systems/glog2d6/templates/actor/actor-npc-sheet.hbs",
         ...itemSheetTemplates(),
         "systems/glog2d6/templates/dialogs/roll-request.hbs",
         "systems/glog2d6/templates/quests/quest-log.hbs",

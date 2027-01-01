@@ -129,6 +129,40 @@ export const AUDIENCE_FEATURES = Object.freeze([
  * Returns the total and the reasons, because a modifier the table cannot see
  * the reason for is a modifier the table stops trusting.
  */
+/**
+ * The words a creature answers to, for reaction rolls.
+ *
+ * A monster carries its own audience tags on its sheet, so the GM does not
+ * retype "enlisted, desperate" every time somebody talks to the same guard.
+ * Free text, matched on words: `audienceBonus` only asks whether the string
+ * contains them.
+ *
+ * @param {Actor} actor
+ * @returns {string}
+ */
+export function audienceOf(actor) {
+    return String(actor?.system?.details?.audience ?? "").trim();
+}
+
+/**
+ * Work out who is being spoken to, preferring what the GM typed.
+ *
+ * Without this, a creature's own tags never reach a reaction roll and Field
+ * Promoted silently never fires against it -- the Lieutenant's best feature
+ * doing nothing, with nothing on screen to say why.
+ *
+ * @param {string} typed  What the GM wrote in the request, if anything.
+ * @param {Actor[]} targets  The creatures being spoken to.
+ * @returns {string}
+ */
+export function resolveAudience(typed, targets = []) {
+    const named = String(typed ?? "").trim();
+    if (named) return named;
+
+    const tags = targets.map(audienceOf).filter(Boolean);
+    return [...new Set(tags.join(", ").split(",").map(t => t.trim()).filter(Boolean))].join(", ");
+}
+
 export function audienceBonus(actor, audience = "") {
     const wanted = String(audience).toLowerCase();
     if (!wanted) return { value: 0, reasons: [] };

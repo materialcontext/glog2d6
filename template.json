@@ -2,7 +2,7 @@
     "Actor": {
         "types": [
             "character",
-            "hireling"
+            "npc"
         ],
         "templates": {
             "base": {
@@ -81,7 +81,8 @@
                 "class": "",
                 "classKey": "",
                 "level": 1,
-                "movement": 4
+                "movement": 4,
+                "school": ""
             },
             "combat": {
                 "attack": {
@@ -175,30 +176,33 @@
             "wealth": {
                 "silver": 0,
                 "hauled": 0
+            },
+            "dooms": {
+                "suffered": 0
+            },
+            "casting": {
+                "spellId": "",
+                "spellName": "",
+                "dice": 0,
+                "turns": 0,
+                "remaining": 0,
+                "startedOn": 0,
+                "interrupted": false
             }
         },
-        "hireling": {
+        "npc": {
             "templates": [
                 "base"
             ],
             "details": {
-                "type": "henchman",
-                "dailyWage": 1,
-                "loyalty": 4,
-                "employer": ""
+                "hd": 1,
+                "size": "medium",
+                "school": "",
+                "audience": "",
+                "notes": ""
             },
-            "combat": {
-                "attack": {
-                    "value": 0,
-                    "bonus": 1
-                }
-            },
-            "inventory": {
-                "slots": {
-                    "max": 8,
-                    "used": 0
-                }
-            }
+            "magicDiceMax": 0,
+            "magicDiceCurrent": 0
         }
     },
     "Item": {

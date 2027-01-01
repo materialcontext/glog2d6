@@ -26,7 +26,7 @@ import {
     rollSpec,
     succeeded, attributeForRoll} from "./roll-requests.mjs";
 import { reconRow, reconSummary, rollRecon } from "./recon-system.mjs";
-import { audienceBonus, reactionResult } from "./reaction.mjs";
+import { audienceBonus, reactionResult, resolveAudience } from "./reaction.mjs";
 import { BREAK_RESULTS, MORALE_TRIGGERS, moraleCheck, moraleScore } from "./morale.mjs";
 import { CONTEST, presentedAttack, presentedDefense, resolveContest } from "./contest.mjs";
 import { firePrompt } from "./prompts.mjs";
@@ -278,7 +278,15 @@ export class GMRollSystem {
         // A reaction roll is a moment, not just a roll: anyone whose features
         // bend one is told so while it is still being made.
         if (options.some(option => option.type === "reaction")) {
-            await firePrompt("reaction", { note: params.audience ? `Speaking to: ${params.audience}` : "" });
+            // A creature carries its own audience tags; the GM only types them
+            // when speaking to something that is not on the table.
+            const targeted = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
+            const audience = resolveAudience(params.audience, targeted);
+            if (audience !== params.audience) {
+                roll.params = { ...roll.params, audience };
+                params = roll.params;
+            }
+            await firePrompt("reaction", { note: audience ? `Speaking to: ${audience}` : "" });
         }
         return roll.id;
     }
