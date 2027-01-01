@@ -2,6 +2,28 @@
       you -- the two halves of the same question, so they share a column. --}}
 <section class="glog-col glog-col-character">
 
+    {{!-- A spent attribute does not kill. It takes something, and the table
+          needs to be looking at what. This lives here rather than in the band
+          because the band is one fixed 52px row and this is a variable number
+          of them. --}}
+    {{#if conditions.any}}
+    <div class="glog-panel">
+        <header class="glog-panel-head">
+            <span class="glog-panel-title">Conditions</span>
+        </header>
+        <div class="glog-panel-body">
+            <div class="glog-conditions">
+                {{#each conditions.conditions}}
+                <div class="glog-condition is-{{kind}}" title="{{description}} &mdash; {{effect}}">
+                    <span class="glog-condition-name">{{name}}</span>
+                    <span class="glog-condition-attr">{{attribute}} 0</span>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+    {{/if}}
+
     {{!-- The counts six features already ask you to keep in your head. --}}
     {{#if tracks.length}}
     <div class="glog-panel">

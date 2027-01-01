@@ -1427,10 +1427,15 @@
 
 /* --- Tier 4: readouts and the things you do to yourself ------------------ */
 
+/* Three tiles, not two: MOVE/MAGIC DICE, XP/HAUL, then the button stack.
+   A fourth child here wraps to a second grid row and spills out of the band's
+   fixed 52px, over the skills beneath -- which is exactly what adding XP and
+   HAUL as a third child did. The stack takes the widest share because it
+   carries two labelled buttons per row where the readouts carry one. */
 .glog-band-utility {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 6px;
     min-width: 0;
 }
 
@@ -2917,4 +2922,54 @@
     min-height: 90px;
     resize: vertical;
     font-size: var(--fs-small);
+}
+
+/* --- The creature's compact shape --------------------------------------- */
+
+.glog-npc-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    height: 100%;
+}
+
+.glog-npc-compact-portrait {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.glog-npc-compact .glog-npc-stats {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 4px;
+}
+
+.glog-npc-compact-spells {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.glog-npc-list {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.glog-npc-row {
+    padding: 2px 4px;
+    border-radius: 2px;
+    gap: 6px;
+    font-size: var(--fs-small);
+}
+
+.glog-npc-row:nth-child(odd) {
+    background: rgba(0, 0, 0, 0.04);
 }

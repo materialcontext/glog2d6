@@ -440,7 +440,10 @@ describe("the wiring", () => {
 
     it("puts them on the sheet, and registers the tracker", () => {
         expect(read("module/actor/data-context-builder.mjs")).toContain("conditionSummary(system.attributes)");
-        expect(read("templates/actor/parts/band.hbs")).toContain("conditions.any");
+        // In the character column, not the band: the band is one fixed 52px
+        // row and a condition list is a variable number of them.
+        expect(read("templates/actor/parts/panel-character.hbs")).toContain("conditions.any");
+        expect(read("templates/actor/parts/band.hbs")).not.toContain("conditions.any");
         expect(read("glog2d6.mjs")).toContain("initConditions()");
     });
 

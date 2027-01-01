@@ -96,10 +96,12 @@ class RestChatMessageBuilder {
     async sendMessage() {
         const content = this.buildMessageContent();
 
+        // No `type`: CONST.CHAT_MESSAGE_TYPES was removed in Foundry v13 and
+        // this system's minimum is 13, so reading it threw and rest failed.
+        // Every other ChatMessage.create in the system omits it too.
         await ChatMessage.create({
             speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-            content: content,
-            type: CONST.CHAT_MESSAGE_TYPES.OTHER
+            content: content
         });
     }
 

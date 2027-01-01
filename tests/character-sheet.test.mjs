@@ -666,11 +666,12 @@ describe("the sheets that are not characters", () => {
         expect(defaults).not.toContain("glog-character");
     });
 
-    it("puts the character window class on characters only", () => {
+    it("puts a window class on each type that wears two shapes", () => {
         // Anchored on the definition, not the call in the constructor.
         const applied = /\n    _applyModeOptions\(\)[\s\S]*?\n    \}/.exec(sheet)[0];
-        expect(applied).toMatch(/type !== "character"\)\s*return/);
+        expect(applied).toMatch(/!hasModes\(this\.actor\.type\)\)\s*return/);
         expect(applied).toContain("glog-character");
+        expect(applied).toContain("glog-npc");
     });
 
     /**
@@ -698,6 +699,34 @@ describe("the sheets that are not characters", () => {
         const css = read("glog2d6.css");
         expect(css).toMatch(/\.window-app\.glog-character \.window-content/);
         expect(css).not.toMatch(/\.window-app\.glog2d6 \.window-content/);
+    });
+
+    /**
+     * The band is one fixed 52px grid row. A tile with more children than it
+     * has columns wraps to a second row and spills over the skills beneath,
+     * which is what adding XP and HAUL to the utility tile did.
+     */
+    it("gives the utility band exactly as many columns as it has tiles", () => {
+        const band = read("templates/actor/parts/band.hbs");
+        const utility = band.slice(band.indexOf('glog-band glog-band-utility'));
+
+        const tiles = (utility.match(/<div class="glog-readouts">/g) ?? []).length
+            + (utility.match(/\{\{>\s*utility-stack\s*\}\}/g) ?? []).length;
+
+        const sheetCss = read("glog2d6.css");
+        // Anchored on the rule that lays the tiles out, not the earlier
+        // one-liner that only places the band in the sheet grid.
+        const columns = sheetCss
+            .slice(sheetCss.indexOf(".glog-band-utility {\n    display: grid;"))
+            .match(/grid-template-columns:([^;]+);/)[1]
+            .split("minmax").length - 1;
+
+        expect(columns, `${tiles} tiles in ${columns} columns will wrap`).toBe(tiles);
+    });
+
+    it("keeps the band free of anything that varies in height", () => {
+        // Conditions live in the character column for this reason.
+        expect(read("templates/actor/parts/band.hbs")).not.toContain("{{#each conditions");
     });
 
     it("keeps the NPC statblock off the character parts", () => {

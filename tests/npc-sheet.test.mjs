@@ -125,10 +125,14 @@ describe("the statblock", () => {
         expect(SHEET).toContain("MORALE_GUIDE");
     });
 
-    it("hides the spell list until the creature has a die", () => {
-        expect(SHEET).toContain("isCaster");
-        expect(TEMPLATE).toContain("{{#if isCaster}}");
+    it("always offers spells and features, dice or no dice", () => {
+        // A creature can be given a spell before it is given the die to cast
+        // it, and its abilities are items like anyone else's.
+        expect(TEMPLATE).toContain('data-type="spell"');
+        expect(TEMPLATE).toContain('data-type="feature"');
+        expect(TEMPLATE).not.toContain("isCaster");
         expect(TEMPLATE).toContain('name="system.magicDiceMax"');
+        expect(SHEET).toContain('i.type === "feature"');
     });
 
     it("lets a caster NPC cast the way a PC does", () => {
@@ -136,9 +140,13 @@ describe("the statblock", () => {
         expect(TEMPLATE).toContain('data-action="cast-spell"');
     });
 
-    it("sizes itself rather than inheriting the character default", () => {
-        expect(SHEET).toMatch(/width:\s*520/);
-        expect(SHEET).not.toMatch(/width:\s*800/);
+    it("takes its size from the creature's own two shapes", () => {
+        // Not from defaultOptions: a creature wears a compact and a full
+        // shape like a character, each with its own frame.
+        expect(SHEET).not.toMatch(/width:\s*\d/);
+        const mode = read("module/actor/sheet-mode.mjs");
+        expect(mode).toContain("NPC_MODE_SIZES");
+        expect(mode).toMatch(/NPC_MODE_SIZES[\s\S]*?width:\s*480/);
     });
 
     it("styles every class it draws", () => {
@@ -148,6 +156,56 @@ describe("the statblock", () => {
         for (const cls of new Set(classes)) {
             expect(CSS, `missing .${cls}`).toContain(`.${cls}`);
         }
+    });
+});
+
+describe("the creature's compact shape", () => {
+    const COMPACT = read("templates/actor/actor-npc-compact.hbs");
+
+    it("exists and is preloaded", () => {
+        expect(has("templates/actor/actor-npc-compact.hbs")).toBe(true);
+        expect(read("glog2d6.mjs")).toContain("actor-npc-compact.hbs");
+    });
+
+    it("is routed to by type, not just by mode", () => {
+        const mode = read("module/actor/sheet-mode.mjs");
+        expect(mode).toContain("actor-${stem}-compact.hbs");
+        expect(mode).toContain("hasModes");
+    });
+
+    it("keeps the four numbers a fight asks for", () => {
+        for (const field of ["system.hp.value", "system.opposition.attack",
+                             "system.opposition.defense", "system.morale.value"]) {
+            expect(COMPACT, `compact is missing ${field}`).toContain(`name="${field}"`);
+        }
+    });
+
+    it("drops what a fight does not need", () => {
+        // Attributes, wound table, audience, school and notes are build-time.
+        for (const field of ["system.details.notes", "system.details.audience",
+                             "system.woundTable", "system.details.school"]) {
+            expect(COMPACT, `compact should not carry ${field}`).not.toContain(field);
+        }
+    });
+
+    it("stays editable, unlike a character's palette", () => {
+        // There is no play mode for a creature the GM runs.
+        expect(COMPACT).toContain("<input");
+        const mode = read("module/actor/sheet-mode.mjs");
+        expect(mode).toMatch(/if \(type === "npc"\) return true;/);
+    });
+
+    it("is smaller than the creature's full shape", () => {
+        const mode = read("module/actor/sheet-mode.mjs");
+        const block = mode.slice(mode.indexOf("NPC_MODE_SIZES"), mode.indexOf("MODE_SIZES_BY_TYPE"));
+        const [compactW, fullW] = [...block.matchAll(/width:\s*(\d+)/g)].map(m => Number(m[1]));
+        expect(compactW).toBeLessThan(fullW);
+    });
+
+    it("is narrower than a character's, because a statblock is less", () => {
+        const mode = read("module/actor/sheet-mode.mjs");
+        const npc = Number(/NPC_MODE_SIZES[\s\S]*?FULL\]: Object\.freeze\(\{ width: (\d+)/.exec(mode)[1]);
+        expect(npc).toBeLessThan(1020);
     });
 });
 
