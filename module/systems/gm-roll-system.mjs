@@ -13,6 +13,7 @@
  * click now travels to the GM, who holds it.
  */
 
+import { blocksRoll, doublesFace, isUnreliable, readDoubles, unintendedPrompt } from "./conditions.mjs";
 import {
     FULFILMENT,
     ROLL_TYPES as REQUEST_TYPES,
@@ -23,8 +24,7 @@ import {
     mayRollFor,
     requestDamage,
     rollSpec,
-    succeeded
-} from "./roll-requests.mjs";
+    succeeded, attributeForRoll} from "./roll-requests.mjs";
 import { reconRow, reconSummary, rollRecon } from "./recon-system.mjs";
 import { audienceBonus, reactionResult } from "./reaction.mjs";
 import { BREAK_RESULTS, MORALE_TRIGGERS, moraleCheck, moraleScore } from "./morale.mjs";
@@ -70,19 +70,52 @@ export const ROLL_TYPES = Object.freeze(Object.fromEntries(
         [key, { row: defaultRow, onComplete: rankedSummary, ...config, ...(BEHAVIOUR[key] ?? {}) }])
 ));
 
+/**
+ * What a condition did to this roll, said once under the line.
+ *
+ * The table has to be able to see it happen, or a Trembling character just
+ * looks unlucky for a month.
+ */
+function conditionNote(result) {
+    const notes = [];
+    if (result.unreliable) {
+        notes.push(`${result.condition}: rolled twice, ${result.discarded} discarded.`);
+    }
+    if (result.unintended) notes.push(result.unintended);
+    if (result.cursedPrompt) notes.push(result.cursedPrompt);
+    return notes.length
+        ? `<div class="text-small text-muted">${notes.join(" ")}</div>`
+        : "";
+}
+
+/** The faces a 2d6 actually came up on, whatever the roll chose to analyse. */
+function diceOf(roll) {
+    return (roll?.terms?.[0]?.results ?? []).map(r => r?.result);
+}
+
 /** A plain result line: who rolled, what they got, whether it was enough. */
 function defaultRow(result) {
+    if (result.blocked) {
+        return `<div class="text-small">${result.actorName}: <strong>${result.condition}</strong></div>
+            <div class="text-small text-muted">${result.conditionEffect}</div>`;
+    }
     const verdict = result.success === undefined ? "" : (result.success ? " &check;" : " &cross;");
-    return `<div class="text-small">${result.actorName}: ${result.total}${verdict}</div>`;
+    return `<div class="text-small">${result.actorName}: ${result.total}${verdict}</div>${conditionNote(result)}`;
 }
 
 /** Everyone's totals, best first -- what most requests have to say at the end. */
 function rankedSummary(request) {
-    const ranked = [...request.results.values()].sort((a, b) => b.total - a.total);
+    const ranked = [...request.results.values()].sort((a, b) => {
+        // A blocked roll has no total; it sorts last rather than as a zero.
+        if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
+        return b.total - a.total;
+    });
 
     return `<div class="section p-10 border-success">
         <h3 class="text-success mb-8">${request.config.name} - Results</h3>
-        ${ranked.map((r, i) => `<div class="text-small">${i ? "" : "&#127942;"} ${r.actorName}: ${r.total}${r.success === undefined ? "" : (r.success ? " &check;" : " &cross;")}</div>`).join("")}
+        ${ranked.map((r, i) => r.blocked
+            ? `<div class="text-small">${r.actorName}: <strong>${r.condition}</strong></div>`
+            : `<div class="text-small">${i ? "" : "&#127942;"} ${r.actorName}: ${r.total}${r.success === undefined ? "" : (r.success ? " &check;" : " &cross;")}</div>`).join("")}
     </div>`;
 }
 
@@ -92,6 +125,7 @@ function rankedSummary(request) {
  * against the anatomy that weapon reaches.
  */
 function traumaRow(result, request) {
+    if (result.blocked) return defaultRow(result);
     if (result.success !== false) return defaultRow(result);
 
     const damage = requestDamage(request.params);
@@ -112,6 +146,7 @@ function traumaRow(result, request) {
  * the modifier on trust.
  */
 function reactionRow(result, request) {
+    if (result.blocked) return defaultRow(result);
     const audience = request?.params?.audience ?? "";
     const { reasons } = audienceBonus(actorFrom(result.actorId), audience);
     const band = reactionResult(result.total, { audience, reasons });
@@ -130,6 +165,7 @@ function reactionRow(result, request) {
  * ways out rather than picking one.
  */
 function moraleRow(result, request) {
+    if (result.blocked) return defaultRow(result);
     // A score the GM typed is an override for this one check; otherwise the
     // creature's own is what it is being asked to hold to.
     const typed = Number(request?.params?.score);
@@ -155,6 +191,7 @@ function moraleRow(result, request) {
  * meets the opponent's Defence, the player's defence meets its Attack.
  */
 function contestRow(result, request, mode) {
+    if (result.blocked) return defaultRow(result);
     const opponent = actorFrom(request?.params?.opponent);
     const weaponType = request?.params?.weaponType || "melee";
     const attacking = mode === CONTEST.ATTACK;
@@ -274,20 +311,75 @@ export class GMRollSystem {
     async _roll(request, actor, option = request.options?.[0]) {
         if (option.config.roll) return option.config.roll(actor, request.params);
 
+        // A spent attribute bends the roll before the dice are thrown. See
+        // systems/conditions: Withered and Vacant stop it outright, Trembling
+        // and Insane make it go twice, Doomed turns its doubles against it.
+        const conditions = actor?.system?.conditions?.keys ?? [];
+        const attribute = attributeForRoll(option.type, request.params);
+        const blocked = blocksRoll(conditions, attribute);
+
+        if (blocked.blocked) {
+            return {
+                actorId: actor.id,
+                actorName: actor.name,
+                total: null,
+                blocked: true,
+                condition: blocked.by.name,
+                conditionEffect: blocked.reason,
+                doubleSixes: false,
+                snakeEyes: false,
+                success: false,
+                roll: null
+            };
+        }
+
         const { formula, data } = rollSpec(option.type, actor, request.params);
+        const { unreliable, by } = isUnreliable(conditions, attribute);
+
         const rollObj = actor.createRoll(formula, data, option.type);
         await rollObj.evaluate();
+
+        // Cannot be relied on: it goes twice and the worse one stands.
+        let standing = rollObj;
+        let shadow = null;
+        if (unreliable) {
+            shadow = actor.createRoll(formula, data, option.type);
+            await shadow.evaluate();
+            if (Number(shadow.total) < Number(rollObj.total)) standing = shadow;
+        }
+
+        // Doomed needs the face, not the flag: 3-3 is a pair the roll itself
+        // does not think is special, and for them it is.
+        const doubles = readDoubles(conditions, {
+            doubleSixes: Boolean(standing.isCriticalHit),
+            snakeEyes: Boolean(standing.isCriticalFailure),
+            face: doublesFace(diceOf(standing))
+        });
+
+        const success = succeeded(option.type, standing.total, request.params);
 
         return {
             actorId: actor.id,
             actorName: actor.name,
-            total: rollObj.total,
+            total: standing.total,
             // Doubles speak before the total does in a contest, so they have
             // to survive the trip from the roll to the row.
-            doubleSixes: Boolean(rollObj.isCriticalHit),
-            snakeEyes: Boolean(rollObj.isCriticalFailure),
-            success: succeeded(option.type, rollObj.total, request.params),
-            roll: rollObj
+            doubleSixes: doubles.doubleSixes,
+            snakeEyes: doubles.snakeEyes,
+            cursed: doubles.cursed,
+            cursedPrompt: doubles.prompt,
+            ...(unreliable
+                ? {
+                    unreliable: true,
+                    condition: by.name,
+                    discarded: shadow === standing ? rollObj.total : shadow.total,
+                    // A failed unreliable roll is a different thing happening,
+                    // not the intended thing failing. Only the GM can say what.
+                    unintended: success === false ? unintendedPrompt(by) : ""
+                }
+                : {}),
+            success,
+            roll: standing
         };
     }
 

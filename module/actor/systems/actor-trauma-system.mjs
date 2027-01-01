@@ -25,6 +25,7 @@ import {
     rollFormulaFor,
     severityFor
 } from "../../systems/wound-table.mjs";
+import { doublesWounds } from "../../systems/conditions.mjs";
 import { TRAUMA_DC, requestDamage, rollSpec, succeeded, traumaBonus } from "../../systems/roll-requests.mjs";
 import {
     anatomyTags,
@@ -568,7 +569,11 @@ class WoundApplier {
 
     /** Wounds are documents, so taking one is creating one. */
     async _addWoundsToActor(wounds) {
-        await this.actor.createEmbeddedDocuments("Item", wounds.map(woundItemData));
+        // Terminal: a body with no margin left takes every wound doubled,
+        // whichever wound it turned out to be. Applied at creation so the
+        // wound stays doubled afterwards.
+        const doubled = doublesWounds(this.actor?.system?.conditions?.keys ?? []);
+        await this.actor.createEmbeddedDocuments("Item", wounds.map(wound => woundItemData(wound, { doubled })));
     }
 
     async _sendWoundChatMessage(rolled) {

@@ -1,10 +1,22 @@
 // module/actor/systems/actor-spell-system.mjs
+import { blocksCasting } from "../../systems/conditions.mjs";
+
 export class ActorSpellSystem {
     constructor(actor) {
         this.actor = actor;
     }
 
     async castSpellWithDice(spell, diceCount) {
+        // Withered does not stop a spell. A ruined body is not a ruined
+        // wizard, and casting is not a physical action -- so only Vacant,
+        // which leaves nobody in there to cast, reaches this. A spell that
+        // genuinely demands the body is the GM's call, not the system's.
+        const stopped = blocksCasting(this.actor?.system?.conditions?.keys ?? []);
+        if (stopped.blocked) {
+            ui.notifications?.warn(`${this.actor.name} is ${stopped.by.name} and cannot cast.`);
+            return null;
+        }
+
         const spellCaster = new SpellCaster(this.actor, spell, diceCount);
         return spellCaster.castSpell();
     }

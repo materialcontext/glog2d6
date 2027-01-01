@@ -1,3 +1,5 @@
+import { doubleWoundEffects } from "./conditions.mjs";
+
 /**
  * The wound domain: severity, anatomy, treatment, recovery and scars.
  *
@@ -87,6 +89,10 @@ export const SEVERITY_DIE = 12;
  * A body that is already broken has less left to give, which is what the
  * nastiest entries mean by "take 2 wounds instead of 1" -- the second of those
  * two is read one row worse than the first.
+ *
+ * A Terminal character does *not* read further down the table: their condition
+ * doubles what the wound does instead of changing which wound it is. See
+ * systems/conditions doubleWoundEffects, and woundItemData below.
  *
  * @param {number} dieResult      A d12 result, 1..SEVERITY_DIE.
  * @param {number} excessDamage   Damage taken past 0 HP.
@@ -542,7 +548,11 @@ export function woundsFromItems(items = []) {
  * Effects are copied onto the wound rather than referenced, so it keeps saying
  * what it did on the day it was inflicted.
  */
-export function woundItemData(wound = {}) {
+export function woundItemData(wound = {}, { doubled = false } = {}) {
+    // A wound embeds its effects when it is taken, which is the right moment to
+    // double them: the wound stays doubled afterwards even if the character
+    // claws a point of Constitution back.
+    const effects = { ...(wound.effects ?? {}) };
     return {
         name: wound.name ?? "Wound",
         type: WOUND_ITEM_TYPE,
@@ -556,7 +566,7 @@ export function woundItemData(wound = {}) {
             bodyPart: wound.bodyPart ?? "",
             maimedResult: wound.maimedResult ?? "",
             dateAcquired: wound.dateAcquired ?? new Date().toISOString(),
-            effects: { ...(wound.effects ?? {}) }
+            effects: doubled ? doubleWoundEffects(effects) : effects
         }
     };
 }

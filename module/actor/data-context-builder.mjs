@@ -27,6 +27,7 @@ import {
 import { DEFAULT_SHEET_MODE, SHEET_MODES, modeToggleLabel, normalizeMode } from './sheet-mode.mjs';
 import { progress, readyToLevel } from '../systems/advancement.mjs';
 import { RESET_LABELS, canGain, canSpend, pips, tracksFor } from '../systems/tracks.mjs';
+import { conditionSummary } from '../systems/conditions.mjs';
 
 export class DataContextBuilder {
     constructor(actor) {
@@ -175,6 +176,11 @@ class ContextEnhancer {
         this.context.xpBar = progress(system.xp?.value);
         this.context.readyToLevel = readyToLevel(system);
         this.context.haul = Math.max(0, Math.floor(Number(system.wealth?.hauled) || 0));
+
+        // An attribute spent to 0 costs a capacity, not a life. Recomputed
+        // here rather than trusted from the document, so the sheet agrees with
+        // the attributes it is drawing next to it.
+        this.context.conditions = conditionSummary(system.attributes);
 
         // The counts six features already ask a player to keep in their head.
         this.context.tracks = tracksFor(this.actor).map(entry => ({

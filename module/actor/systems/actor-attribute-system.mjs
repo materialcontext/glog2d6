@@ -45,6 +45,9 @@ export class ActorAttributeSystem {
 
     applyDexterityEncumbrancePenalty(dexAttribute, encumbrancePenalty) {
         const originalValue = dexAttribute.value;
+        // Floors at 1 on purpose, where wound penalties floor at 0. Carrying
+        // too much should not make anyone Trembling: the condition is for a
+        // Dex that has been spent, and a pack can be put down.
         const effectiveValue = Math.max(1, originalValue - encumbrancePenalty);
 
         dexAttribute.effectiveValue = effectiveValue;
