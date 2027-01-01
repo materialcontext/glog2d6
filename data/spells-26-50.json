@@ -41,7 +41,7 @@
                 "range": "50'",
                 "duration": "[sum] rounds",
                 "components": "V, S",
-                "description": "Target metal object becomes warm. Each round after the first, it deals 1d6 damage to anything touching it, or [dice]d6 damage if the metal has become liquid. The maximum size of the object, and additional effects, depends on how many [dice] are invested in the spell: 1 [dice]: sword-sized, 2 [dice]: door- or armor-sized, melts lead and tin after 5 rounds. 3 [dice]: cart-sized, melts gold, silver, and copper after 5 rounds, 4 [dice]: room-sized, melts iron after 5 rounds."
+                "description": "Target metal object becomes warm. Each round after the first, it deals 1d6 damage to anything touching it, or [dice]d6 damage if the metal has become liquid. The maximum size of the object, and additional effects, depends on how many [dice] are invested in the spell: 1D: sword-sized, 2D: door- or armor-sized, melts lead and tin after 5 rounds. 3D: cart-sized, melts gold, silver, and copper after 5 rounds, 4D: room-sized, melts iron after 5 rounds."
             }
         },
         {
@@ -107,7 +107,7 @@
                 "range": "Touch",
                 "duration": "Varies*",
                 "components": "V, S",
-                "description": "Target saves or becomes an adorable child version of itself. Creatures lose 1 HD (-4 max HP, -1 to hit, -1 to save). Player characters have their Strength dropped to 5 if higher. The target is so adorable all who see it must make a save the first time they try to harm it. If they fail this save, they hesitate, wasting their action. The spell duration is [sum] rounds at 1 [die], minutes at 2 [dice], hours at 3 [dice], or permanent at 4 [dice]."
+                "description": "Target saves or becomes an adorable child version of itself. Creatures lose 1 HD (-4 max HP, -1 to hit, -1 to save). Player characters have their Strength dropped to 5 if higher. The target is so adorable all who see it must make a save the first time they try to harm it. If they fail this save, they hesitate, wasting their action. The spell duration is [sum] rounds at 1D, minutes at 2D, hours at 3D, or permanent at 4D."
             }
         },
         {
@@ -151,7 +151,7 @@
                 "range": "Touch",
                 "duration": "Varies*",
                 "components": "V, S",
-                "description": "The target is unable to leave its place - it can perform any action except for moving. Creatures may attempt a Str Save to move at half speed for one turn. The spell duration is [sum] rounds at 1 [die], minutes at 2 [dice], hours at 3 [dice], or permanent at 4 [dice]."
+                "description": "The target is unable to leave its place - it can perform any action except for moving. Creatures may attempt a Str Save to move at half speed for one turn. The spell duration is [sum] rounds at 1D, minutes at 2D, hours at 3D, or permanent at 4D."
             }
         },
         {
@@ -261,7 +261,7 @@
                 "range": "50'",
                 "duration": "[sum] minutes",
                 "components": "V, S, M (ferromagnetic object)",
-                "description": "Target iron object becomes highly magnetic, instantly attracting all unsecured magnetic objects in a 5×[dice]' radius to it. If the object is carried, the carrier must make a strength check against a DC of 7 + [dice] to not lose the item. The size of the object that can be targeted or affected also increases with [dice]: one [dice], hand-sized; two [dice] sword-sized; three [dice], person-sized; four [dice] horse-sized. At four [dice] the effect is permanent. This also works on nickel, cobalt, and manganese alloys."
+                "description": "Target iron object becomes highly magnetic, instantly attracting all unsecured magnetic objects in a 5×[dice]' radius to it. If the object is carried, the carrier must make a strength check against a DC of 7 + [dice] to not lose the item. The size of the object that can be targeted or affected also increases with [dice]: 1D, hand-sized; 2D sword-sized; 3D, person-sized; 4D horse-sized. At 4D the effect is permanent. This also works on nickel, cobalt, and manganese alloys."
             }
         },
         {

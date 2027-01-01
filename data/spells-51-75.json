@@ -228,7 +228,7 @@
                 "range": "Touch",
                 "duration": "Permanent",
                 "components": "V, S",
-                "description": "True transmutation is impossible. No one's ever been able to do it with magic anyway. But The Pale King got close. Slide your hand over [sum] cubic feet of metal objects. They transmute in the following [dice] ways: [one]: everything, but gold turns to lead [two]: iron turns to glass. It's opaque and fragile. [three]: as [two] and copper and bronze sublimate into a corrosive gas dealing 1d6 damage for [dice] rounds in a 2×[dice]' radius. [four]: as [three] and silver ignites dealing 1d6 damage to anything in contact with it for [dice] rounds."
+                "description": "True transmutation is impossible. No one's ever been able to do it with magic anyway. But The Pale King got close. Slide your hand over [sum] cubic feet of metal objects. They transmute in the following [dice] ways: 1D: everything, but gold turns to lead 2D: iron turns to glass. It's opaque and fragile. 3D: as 2D and copper and bronze sublimate into a corrosive gas dealing 1d6 damage for [dice] rounds in a 2×[dice]' radius. 4D: as 3D and silver ignites dealing 1d6 damage to anything in contact with it for [dice] rounds."
             }
         },
         {

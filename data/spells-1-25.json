@@ -129,7 +129,7 @@
                 "range": "30'",
                 "duration": "Varies*",
                 "components": "V, S, M (empty bottle)",
-                "description": "This spell requires an empty bottle to cast. A creature of up to [dice]² HP must Save or be pulled into the bottle and trapped. Anyone opening the bottle releases the creature, and if the bottle is broken, the creature is freed as well. The spell duration is [sum] rounds at 1 [die], minutes at 2 [dice], hours at 3 [dice], or permanent at 4 [dice]."
+                "description": "This spell requires an empty bottle to cast. A creature of up to [dice]² HP must Save or be pulled into the bottle and trapped. Anyone opening the bottle releases the creature, and if the bottle is broken, the creature is freed as well. The spell duration is [sum] rounds at 1D, minutes at 2D, hours at 3D, or permanent at 4D."
             }
         },
         {
@@ -250,7 +250,7 @@
                 "range": "Touch",
                 "duration": "[sum] hours",
                 "components": "V, S, M (door or portcullis)",
-                "description": "Turns the target door into a portal that connects the room in which it was cast to the demiplane of infinite doors. At one [dice] the door leads only to a stone platform floating in the ether. At two [dice] a staircase leads away from the platform and connects to one other portal you've created. At three [dice] it leads to a wall-less foyer with staircases leading up to all the portals you've created. At four [dice] it leads to a central nexus connecting every door in the world. Your own portals are nearby, but good luck navigating to anything else."
+                "description": "Turns the target door into a portal that connects the room in which it was cast to the demiplane of infinite doors. At 1D the door leads only to a stone platform floating in the ether. At 2D a staircase leads away from the platform and connects to one other portal you've created. At 3D it leads to a wall-less foyer with staircases leading up to all the portals you've created. At 4D it leads to a central nexus connecting every door in the world. Your own portals are nearby, but good luck navigating to anything else."
             }
         },
         {

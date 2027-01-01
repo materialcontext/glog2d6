@@ -258,6 +258,35 @@ describe("the wiring", () => {
         expect(read("data/data-loader.mjs")).toContain("glog.MISHAPS");
     });
 
+    it("uses one notation for the dice invested, and one for a tier", () => {
+        // [dice] is the count invested and [sum] their total; a listed
+        // differential effect labels its tiers 1D..4D. Nothing else.
+        const text = ["data/spells-1-25.json", "data/spells-26-50.json",
+                      "data/spells-51-75.json", "data/spells-76-100.json"]
+            .flatMap(f => JSON.parse(read(f)).spells)
+            .flatMap(s => [s.system.description, s.system.range, s.system.duration])
+            .join(" ");
+
+        const tokens = new Set(text.match(/\[[a-z]+\]/g) ?? []);
+        expect([...tokens].sort()).toEqual(["[dice]", "[sum]"]);
+
+        // The old spellings are gone: a singular token, and number words in
+        // brackets standing in for a tier.
+        for (const gone of ["[die]", "[one]", "[two]", "[three]", "[four]"]) {
+            expect(text, `${gone} is still in the spell text`).not.toContain(gone);
+        }
+    });
+
+    it("keeps singular 'die' only where it is the verb", () => {
+        const spells = ["data/spells-1-25.json", "data/spells-26-50.json",
+                        "data/spells-51-75.json", "data/spells-76-100.json"]
+            .flatMap(f => JSON.parse(read(f)).spells);
+        const uses = spells.flatMap(s => s.system.description.match(/.{0,12}\bdie\b/g) ?? []);
+        // "If you die while undead are under your control" -- and nothing else.
+        expect(uses).toHaveLength(1);
+        expect(uses[0]).toContain("If you die");
+    });
+
     it("keeps the components field as it stands", () => {
         // Retained on purpose, whatever it means elsewhere.
         const spells = JSON.parse(read("data/spells-1-25.json")).spells;
