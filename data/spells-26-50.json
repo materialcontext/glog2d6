@@ -41,7 +41,7 @@
                 "range": "50'",
                 "duration": "[sum] rounds",
                 "components": "V, S",
-                "description": "Target metal object becomes warm. Each round after the first, it deals 1d6 damage to anything touching it, or [dice]d6 damage if the metal has become liquid. The maximum size of the object, and additional effects, depends on how many dice are invested in the spell: 1 [dice]: sword-sized, 2 [dice]: door- or armor-sized, melts lead and tin after 5 rounds. 3 [dice]: cart-sized, melts gold, silver, and copper after 5 rounds, 4 [dice]: room-sized, melts iron after 5 rounds."
+                "description": "Target metal object becomes warm. Each round after the first, it deals 1d6 damage to anything touching it, or [dice]d6 damage if the metal has become liquid. The maximum size of the object, and additional effects, depends on how many [dice] are invested in the spell: 1 [dice]: sword-sized, 2 [dice]: door- or armor-sized, melts lead and tin after 5 rounds. 3 [dice]: cart-sized, melts gold, silver, and copper after 5 rounds, 4 [dice]: room-sized, melts iron after 5 rounds."
             }
         },
         {
@@ -195,7 +195,7 @@
                 "range": "Touch",
                 "duration": "[dice] hours",
                 "components": "V, S",
-                "description": "Object illuminates within 10' + ([dice] × 10'). If you invest 4 dice, this light has the qualities of sunlight."
+                "description": "Object illuminates within 10' + ([dice] × 10'). If you invest 4 [dice], this light has the qualities of sunlight."
             }
         },
         {
@@ -217,7 +217,7 @@
                 "range": "30'",
                 "duration": "[dice] × 5 minutes",
                 "components": "V, S (splittable)",
-                "description": "Non-living object closes and becomes locked. If the object is a door, chest, or similar object, it will slam shut, dealing [sum] damage to any creature passing through it and then trapping them. This spell works on things that aren't technically portals (for example, a sword could be locked in its scabbard). Each casting die you invest beyond the first makes the object more difficult to open, and gives -1 to any Strength checks made to force the object open. Alternatively, this spell can be cast on a creature's orifice; the creature gets a save to resist, and another save at the end of each of its turns."
+                "description": "Non-living object closes and becomes locked. If the object is a door, chest, or similar object, it will slam shut, dealing [sum] damage to any creature passing through it and then trapping them. This spell works on things that aren't technically portals (for example, a sword could be locked in its scabbard). Each MD you invest beyond the first makes the object more difficult to open. Alternatively, this spell can be cast on a creature's orifice; the creature gets a save to resist, and another save at the end of each of its turns."
             }
         },
         {
@@ -261,7 +261,7 @@
                 "range": "50'",
                 "duration": "[sum] minutes",
                 "components": "V, S, M (ferromagnetic object)",
-                "description": "Target iron object becomes highly magnetic, instantly attracting all unsecured magnetic objects in a 5×[dice]' radius to it. If the object is carried, the carrier must make a strength check against a DC of 7 + [dice] to not lose the item. The size of the object that can be targeted or affected also increases with [dice]: one [dice], hand-sized; two [dice] sword-sized; three [dice], person-sized; four dice horse-sized. At four [dice] the effect is permanent. This also works on nickel, cobalt, and manganese alloys."
+                "description": "Target iron object becomes highly magnetic, instantly attracting all unsecured magnetic objects in a 5×[dice]' radius to it. If the object is carried, the carrier must make a strength check against a DC of 7 + [dice] to not lose the item. The size of the object that can be targeted or affected also increases with [dice]: one [dice], hand-sized; two [dice] sword-sized; three [dice], person-sized; four [dice] horse-sized. At four [dice] the effect is permanent. This also works on nickel, cobalt, and manganese alloys."
             }
         },
         {
@@ -272,7 +272,7 @@
                 "range": "Touch",
                 "duration": "[sum] minutes",
                 "components": "V, S",
-                "description": "A living creature makes a Charisma save. On a failed save, the creature falls under your control for the duration. It will obey any order except obviously suicidal ones, and you can use an action to take direct control of the creature and control its movements, though this will require you to stand still. Dominated creatures retain their mental ability scores, personalities, and desires. However, their loyalty to the caster is so great it obliterates all other concerns, except for basic self-preservation. At 4-dice even this instinct is overrun."
+                "description": "A living creature makes a Charisma save. On a failed save, the creature falls under your control for the duration. It will obey any order except obviously suicidal ones, and you can use an action to take direct control of the creature and control its movements, though this will require you to stand still. Dominated creatures retain their mental ability scores, personalities, and desires. However, their loyalty to the caster is so great it obliterates all other concerns, except for basic self-preservation. At 4 [dice] even this instinct is overrun."
             }
         }
     ]

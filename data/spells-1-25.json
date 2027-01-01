@@ -140,7 +140,7 @@
                 "range": "50'",
                 "duration": "[dice] hours",
                 "components": "V, S",
-                "description": "The person regards you as a good friend and ignores the obvious spell you just cast on them. If you invest 4 dice into this spell, the duration becomes permanent unless removed."
+                "description": "The person regards you as a good friend and ignores the obvious spell you just cast on them. If you invest 4 [dice] into this spell, the duration becomes permanent unless removed."
             }
         },
         {
@@ -151,7 +151,7 @@
                 "range": "Self",
                 "duration": "Until melted or freed",
                 "components": "V, S",
-                "description": "All creatures in [dice] × 10' radius take 1d4 damage, Save for half. Everything that fails its Save is frozen to whatever surface they were touching. Boots are frozen to the ground, keys are frozen in their locks. Creatures are usually immobilized from the boots down, unless they were playing in a fountain or something. Attempting to break loose requires a successful Strength check, or dealing [sum] damage to the ice. The DC is 7 + [dice]×2."
+                "description": "All creatures in [dice] × 10' radius take [sum] damage, Save for half. Everything that fails its Save is frozen to whatever surface they were touching. Boots are frozen to the ground, keys are frozen in their locks. Creatures are usually immobilized from the boots down, unless they were playing in a fountain or something. Attempting to break loose requires a successful Strength check, or dealing [sum] damage to the ice. The DC is 7 + [dice]."
             }
         },
         {
@@ -228,7 +228,7 @@
                 "range": "Touch",
                 "duration": "[dice] hours",
                 "components": "V, S (splittable)",
-                "description": "You cloak the object in illusion, making it appear as another object of the same type. An apple could be disguised as any other type of fruit; a table could be disguised as any other type of furniture. A humanoid can be disguised as any other humanoid of comparable size. This only extends to the visual properties of the object (not voice, smell, etc.). The maximum size of the object depends on how many dice are invested in the spell: human (1D) / ogre (2D) / dragon (3D) / ship (4D)."
+                "description": "You cloak the object in illusion, making it appear as another object of the same type. An apple could be disguised as any other type of fruit; a table could be disguised as any other type of furniture. A humanoid can be disguised as any other humanoid of comparable size. This only extends to the visual properties of the object (not voice, smell, etc.). The maximum size of the object depends on how many [dice] are invested in the spell: human (1D) / ogre (2D) / dragon (3D) / ship (4D)."
             }
         },
         {
@@ -250,7 +250,7 @@
                 "range": "Touch",
                 "duration": "[sum] hours",
                 "components": "V, S, M (door or portcullis)",
-                "description": "Turns the target door into a portal that connects the room in which it was cast to the demiplane of infinite doors. At one dice the door leads only to a stone platform floating in the ether. At two dice a staircase leads away from the platform and connects to one other portal you've created. At three dice it leads to a wall-less foyer with staircases leading up to all the portals you've created. At four dice it leads to a central nexus connecting every door in the world. Your own portals are nearby, but good luck navigating to anything else."
+                "description": "Turns the target door into a portal that connects the room in which it was cast to the demiplane of infinite doors. At one [dice] the door leads only to a stone platform floating in the ether. At two [dice] a staircase leads away from the platform and connects to one other portal you've created. At three [dice] it leads to a wall-less foyer with staircases leading up to all the portals you've created. At four [dice] it leads to a central nexus connecting every door in the world. Your own portals are nearby, but good luck navigating to anything else."
             }
         },
         {
