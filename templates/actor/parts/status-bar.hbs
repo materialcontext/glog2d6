@@ -1,0 +1,54 @@
+{{!-- The foot of the sheet, spanning every column: everything currently
+      costing you something, on one line that never changes height.
+
+      Anything that opens is a <button>, raised and carrying a caret. Anything
+      flat is a <span> and does nothing. The two must never look alike, or
+      players stop trying either. --}}
+<div class="glog-status" role="group" aria-label="Status">
+
+    <div class="glog-status-fixed">
+        {{#each statusBar.resources as |row|}}
+        <span class="glog-status-res" title="{{row.title}}">
+            <span class="glog-status-k">{{row.key}}</span>
+            <span class="glog-status-v">{{row.value}}</span><span class="glog-status-sub">{{row.sub}}</span>
+        </span>
+        {{/each}}
+    </div>
+
+    <div class="glog-status-flow">
+        {{!-- A spent attribute never collapses. It is the one thing here that
+              changes what the character may attempt at all. --}}
+        {{#each statusBar.conditions as |row|}}
+        <span class="glog-status-chip is-condition is-{{row.kind}}"
+            title="{{row.name}} &mdash; {{row.attribute}} 0. {{row.description}} {{row.effect}}">
+            <span class="glog-status-cond-name">{{row.name}}</span>
+            <span class="glog-status-cond-attr">{{row.attribute}} 0</span>
+        </span>
+        {{/each}}
+
+        {{#each statusBar.flat as |row|}}
+        <span class="glog-status-chip{{#if row.impaired}} is-bad{{/if}}" title="{{row.detail}}">{{row.label}}</span>
+        {{/each}}
+
+        {{#each statusBar.groups as |group|}}
+        <button type="button" class="glog-status-tok is-bad{{#if group.open}} is-open{{/if}}"
+            data-action="status-group" data-group="{{group.id}}"
+            aria-expanded="{{#if group.open}}true{{else}}false{{/if}}"
+            title="{{group.count}} &mdash; click to list them">{{group.label}}<svg class="glog-status-cv"
+                width="7" height="5" viewBox="0 0 7 5" aria-hidden="true">
+                <path d="M0.7 1 L3.5 3.8 L6.3 1" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg></button>
+        {{/each}}
+    </div>
+</div>
+
+{{#each statusBar.groups as |group|}}
+{{#if group.open}}
+<div class="glog-status-drawer">
+    {{#each group.entries as |row|}}
+    <span class="glog-status-chip{{#if row.impaired}} is-bad{{/if}}" title="{{row.detail}}">{{row.label}}</span>
+    {{/each}}
+</div>
+{{/if}}
+{{/each}}

@@ -179,3 +179,26 @@ export function resetsOn(scope) {
         .filter(([, track]) => track.reset === scope)
         .map(([name]) => name);
 }
+
+/**
+ * Which of one character's tracks a moment clears, and what they stood at.
+ *
+ * `resetsOn` answers this of the shipped map alone, which is not enough to
+ * act on: a track written by hand on a feature has a reset scope too, and a
+ * track already at zero is not worth reporting as cleared. This answers it of
+ * an actual character, so the adapter has both the ids to write and the
+ * numbers to tell the table about.
+ *
+ * `never` clears nothing, whatever is asked.
+ */
+export function tracksToReset(actor, scope) {
+    if (!scope || scope === RESETS.NEVER) return [];
+    return tracksFor(actor)
+        .filter(entry => entry.track.reset === scope && num(entry.track.value) > 0)
+        .map(entry => ({
+            id: entry.id,
+            name: entry.name,
+            label: entry.track.label,
+            from: num(entry.track.value)
+        }));
+}

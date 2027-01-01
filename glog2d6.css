@@ -997,7 +997,10 @@
     min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1.541fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 52px auto minmax(0, 1fr);
+    /* Band, tests, the three columns, then the status bar and whichever
+       drawer is open. The bar's row is auto rather than fixed so an open
+       drawer has somewhere to go; the bar itself is pinned to 26px. */
+    grid-template-rows: 52px auto minmax(0, 1fr) auto;
     gap: 9px;
 }
 
@@ -2155,47 +2158,152 @@
     color: #b4ada0;
 }
 
-/* --- In effect ----------------------------------------------------------- */
+/* --- Status bar ---------------------------------------------------------
 
-.glog-effects {
-    gap: 5px;
-}
+   The foot of the sheet: everything currently costing you something, on one
+   line that does not change height. It replaced the "In effect" panel, which
+   was a list and so grew without limit in exactly the situation -- a badly
+   hurt character mid-fight -- where the sheet can least afford to move.
 
-.glog-effect {
+   The height is fixed here, not merely preferred. A group collapses rather
+   than wrapping (see systems/status-bar), so the only thing that can push
+   this open is a drawer the player asked for.                              */
+
+.glog-status {
+    grid-column: 1 / -1;
+    height: 26px;
+    box-sizing: border-box;
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
+    align-items: stretch;
+    min-width: 0;
+    background: var(--sunk);
+    border: 1px solid var(--hair);
+    border-radius: 3px;
     font-size: var(--fs-body);
-    min-width: 0;
 }
 
-.glog-effect-label {
-    color: var(--quiet);
+.glog-status-fixed {
+    display: flex;
+    align-items: center;
+    gap: 13px;
     flex-shrink: 0;
+    padding: 0 10px;
+    border-right: 1px solid var(--hair);
 }
 
-/* One line each. A long weapon name would otherwise wrap to three and shove
-   the rest of the panel down; the full text is on the title attribute. */
-.glog-effect-value {
-    font-weight: 700;
-    text-align: right;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.glog-status-res {
+    display: flex;
+    align-items: baseline;
     white-space: nowrap;
 }
 
-.glog-effect-value.is-impaired { color: var(--harm); }
-
-.glog-effect-rule {
-    margin-top: 2px;
-    padding-top: 5px;
-    border-top: 1px solid var(--hair);
+.glog-status-k {
     font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: #b4ada0;
+    color: var(--quiet);
+    margin-right: 3px;
+}
+
+.glog-status-v { font-weight: 700; }
+.glog-status-sub { color: var(--quiet); }
+
+/* Clipped, not wrapped: the bar keeps its height even if a GM writes a very
+   long wound effect. Nothing is lost -- a long group is behind its own
+   token, and the title attribute carries the rest. */
+.glog-status-flow {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    overflow: hidden;
+}
+
+.glog-status-chip {
+    flex-shrink: 0;
+    border: 1px solid var(--hair);
+    background: #fff;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: var(--fs-micro);
+    white-space: nowrap;
+}
+
+.glog-status-chip.is-bad {
+    border-color: #dcbab6;
+    background: #fbf4f3;
+    color: #8c2f26;
+}
+
+/* A spent attribute is the one thing here that changes what the character
+   may attempt at all, so it is the only thing drawn at full strength. */
+.glog-status-chip.is-condition {
+    border-color: var(--atk);
+    background: var(--atk);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* Raised, darker-bordered and carrying a caret, against chips that sit flat.
+   If these two ever read alike, players stop trying either. */
+.glog-status-tok {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: inherit;
+    font-size: var(--fs-micro);
+    cursor: pointer;
+    border: 1px solid #c69a93;
+    background: linear-gradient(#fdf7f6, #f6e9e7);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.09);
+    border-radius: 3px;
+    padding: 2px 7px;
+    color: #8c2f26;
+    white-space: nowrap;
+}
+
+.glog-status-tok:hover {
+    background: linear-gradient(#fdf7f6, #efdcd9);
+    border-color: #a9736a;
+}
+
+.glog-status-tok:active {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+    transform: translateY(1px);
+}
+
+.glog-status-tok.is-open {
+    background: var(--atk);
+    border-color: var(--atk);
+    color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.glog-status-cv {
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+}
+
+.glog-status-tok.is-open .glog-status-cv { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+    .glog-status-cv { transition: none; }
+}
+
+.glog-status-drawer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 10px;
+    margin-top: -6px;
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-top: 0;
+    border-radius: 0 0 3px 3px;
 }
 
 /* --- Empty states -------------------------------------------------------- */
@@ -2752,66 +2860,58 @@
    Conditions -- what an attribute spent to 0 leaves behind
    ========================================================================== */
 
-.glog-conditions {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin-top: 6px;
-}
+/* --- Conditions, in the status bar --------------------------------------
 
-.glog-condition {
-    display: flex;
+   A spent attribute used to head the character column. It sits in the status
+   bar now, with everything else currently costing something, and it is the
+   one thing there that never collapses behind a click.
+
+   The kind still colours it. Losing a capacity outright (incapable) reads
+   heavier than losing control of it (unreliable), and a curse is neither --
+   flattening all three to one red would throw away the only thing the chip
+   says beyond its name.                                                    */
+
+.glog-status-chip.is-condition {
+    display: inline-flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 3px 6px;
-    border-radius: 2px;
-    border-left: 3px solid rgba(120, 20, 20, 0.7);
-    background: rgba(120, 20, 20, 0.08);
-    min-width: 0;
+    gap: 5px;
+    border-color: rgba(120, 20, 20, 0.7);
+    background: rgba(120, 20, 20, 0.12);
+    color: rgba(120, 20, 20, 0.95);
     cursor: help;
 }
 
-.glog-condition-name {
-    font-size: var(--fs-micro);
+.glog-status-cond-name {
     font-weight: 700;
     letter-spacing: 0.4px;
     text-transform: uppercase;
-    color: rgba(120, 20, 20, 0.95);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-.glog-condition-attr {
-    font-size: var(--fs-micro);
+.glog-status-cond-attr {
     font-variant-numeric: tabular-nums;
     text-transform: uppercase;
-    opacity: 0.65;
-    white-space: nowrap;
+    opacity: 0.7;
 }
 
-/* Losing the capacity outright reads heavier than losing the control of it. */
-.glog-condition.is-incapable {
-    border-left-color: rgba(120, 20, 20, 1);
-    background: rgba(120, 20, 20, 0.14);
+.glog-status-chip.is-incapable {
+    border-color: rgba(120, 20, 20, 1);
+    background: rgba(120, 20, 20, 0.18);
 }
 
-.glog-condition.is-unreliable {
-    border-left-color: rgba(150, 90, 20, 0.8);
-    background: rgba(150, 90, 20, 0.08);
-}
-
-.glog-condition.is-unreliable .glog-condition-name {
+.glog-status-chip.is-unreliable {
+    border-color: rgba(150, 90, 20, 0.8);
+    background: rgba(150, 90, 20, 0.12);
     color: rgba(130, 78, 18, 0.95);
 }
 
-.glog-condition.is-cursed {
-    border-left-color: rgba(70, 40, 110, 0.8);
-    background: rgba(70, 40, 110, 0.08);
+.glog-status-chip.is-fragile {
+    border-color: rgba(120, 20, 20, 0.55);
+    background: rgba(120, 20, 20, 0.08);
 }
 
-.glog-condition.is-cursed .glog-condition-name {
+.glog-status-chip.is-cursed {
+    border-color: rgba(70, 40, 110, 0.8);
+    background: rgba(70, 40, 110, 0.12);
     color: rgba(62, 36, 98, 0.95);
 }
 

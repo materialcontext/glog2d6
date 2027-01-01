@@ -10,7 +10,7 @@ import {
     encumbranceNote,
     featureBadge,
     hpBar,
-    inEffectRows,
+    wornKit,
     inflictedWoundTable,
     itemSummary,
     magicDiceFields,
@@ -226,66 +226,47 @@ describe("splitting the item list", () => {
     });
 });
 
-describe("what is in effect", () => {
-    const fine = {
-        details: { movement: 4 },
-        defense: { armor: 2 },
-        inventory: { encumbrance: 0 }
-    };
-
-    it("always reports movement and encumbrance", () => {
-        const rows = inEffectRows({ system: fine, items: [] });
-        expect(rows.map(r => r.label)).toEqual(["Movement", "Encumbrance"]);
-        expect(rows.every(r => !r.impaired)).toBe(true);
+/**
+ * The "In effect" panel is gone, and with it the movement row it printed
+ * twice and the armour bonus it printed in a column away from the Defend
+ * button that adds it. Only the breakage survived, because a broken piece is
+ * a thing currently costing you something.
+ */
+describe("worn kit", () => {
+    it("counts nothing when nothing is worn", () => {
+        expect(wornKit([])).toEqual({ broken: 0, damaged: 0, weapons: [] });
     });
 
-    it("shows what movement used to be when something cut it", () => {
-        const rows = inEffectRows({
-            system: { ...fine, details: { movement: 4, effectiveMovement: 2 } },
-            items: []
-        });
-        expect(rows[0]).toMatchObject({ value: "2 (was 4)", impaired: true });
+    it("counts broken armour and shields together", () => {
+        const kit = wornKit([
+            { type: "shield", system: { equipped: true, breakage: { level: 2 } } },
+            { type: "armor", system: { equipped: true, breakage: { level: 2 } } }
+        ]);
+        expect(kit.broken).toBe(2);
+        expect(kit.damaged).toBe(0);
     });
 
-    it("reports worn armour and flags what is broken", () => {
-        const rows = inEffectRows({
-            system: fine,
-            items: [{ type: "shield", system: { equipped: true, breakage: { level: 2 } } }]
-        });
-        const armour = rows.find(r => r.label === "Armour");
-        expect(armour.value).toContain("1 broken");
-        expect(armour.impaired).toBe(true);
+    it("keeps damaged apart from broken", () => {
+        const kit = wornKit([{ type: "armor", system: { equipped: true, breakage: { level: 1 } } }]);
+        expect(kit).toMatchObject({ broken: 0, damaged: 1 });
     });
 
-    it("says armour is sound when it is", () => {
-        const rows = inEffectRows({
-            system: fine,
-            items: [{ type: "armor", system: { equipped: true, breakage: { level: 0 } } }]
-        });
-        expect(rows.find(r => r.label === "Armour")).toMatchObject({ impaired: false });
+    it("says nothing about kit that is sound", () => {
+        expect(wornKit([{ type: "armor", system: { equipped: true, breakage: { level: 0 } } }]))
+            .toMatchObject({ broken: 0, damaged: 0 });
     });
 
-    /** Only a hurt weapon is worth a line; a sound one tells you nothing new. */
-    it("mentions a weapon only when it is damaged", () => {
-        const sound = inEffectRows({
-            system: fine,
-            items: [{ type: "weapon", name: "Axe", system: { equipped: true, breakage: { level: 0 } } }]
-        });
-        expect(sound.find(r => r.label === "Weapon")).toBeUndefined();
-
-        const hurt = inEffectRows({
-            system: fine,
-            items: [{ type: "weapon", name: "Axe", system: { equipped: true, breakage: { level: 1 } } }]
-        });
-        expect(hurt.find(r => r.label === "Weapon").value).toBe("Axe · damaged");
+    /** Only a hurt weapon is worth naming; a sound one tells you nothing new. */
+    it("names a weapon only when it is hurt", () => {
+        expect(wornKit([{ type: "weapon", name: "Axe", system: { equipped: true, breakage: { level: 0 } } }])
+            .weapons).toEqual([]);
+        expect(wornKit([{ type: "weapon", name: "Axe", system: { equipped: true, breakage: { level: 1 } } }])
+            .weapons).toEqual([{ name: "Axe", state: "damaged" }]);
     });
 
     it("ignores what you are not wearing", () => {
-        const rows = inEffectRows({
-            system: fine,
-            items: [{ type: "shield", system: { equipped: false, breakage: { level: 2 } } }]
-        });
-        expect(rows.find(r => r.label === "Armour")).toBeUndefined();
+        expect(wornKit([{ type: "shield", system: { equipped: false, breakage: { level: 2 } } }]))
+            .toMatchObject({ broken: 0 });
     });
 });
 

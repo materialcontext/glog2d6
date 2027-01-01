@@ -16,7 +16,7 @@ import {
     defenseTiles,
     encumbranceNote,
     hpBar,
-    inEffectRows,
+    wornKit,
     inflictedWoundTable,
     magicDiceFields,
     magicDicePips,
@@ -27,7 +27,17 @@ import {
 import { DEFAULT_SHEET_MODE, SHEET_MODES, modeToggleLabel, normalizeMode } from './sheet-mode.mjs';
 import { progress, readyToLevel } from '../systems/advancement.mjs';
 import { RESET_LABELS, canGain, canSpend, pips, tracksFor } from '../systems/tracks.mjs';
+import { statusBar } from '../systems/status-bar.mjs';
+import {
+    armourParts, featureParts, part, tooltip, woundPart
+} from '../systems/breakdown.mjs';
 import { conditionSummary } from '../systems/conditions.mjs';
+
+/** A missing slot count is zero, not NaN printed into the status bar. */
+const num = value => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+};
 
 export class DataContextBuilder {
     constructor(actor) {
@@ -163,9 +173,37 @@ class ContextEnhancer {
             defense: system.defense,
             hasAcrobatTraining: this.context.hasAcrobatTraining
         });
+        // Every rollable number says where it came from. The parts were
+        // always computed -- the bonus calculator records the feature that
+        // granted each one -- and were simply never shown next to the
+        // button they change. See systems/breakdown.
+        const effects = system.wounds?.effects ?? {};
+        const dex = num(system.attributes?.dex?.effectiveMod ?? system.attributes?.dex?.mod);
+
         this.context.combatTiles = [
-            ...this.context.attackTiles.map(tile => ({ ...tile, kind: "attack" })),
-            ...this.context.defenseTiles.map(tile => ({ ...tile, kind: "defend" }))
+            ...this.context.attackTiles.map(tile => ({
+                ...tile,
+                kind: "attack",
+                tip: tooltip(`Roll ${tile.label}`, [
+                    part("Attribute", num(tile.value) - num(system.combat?.attack?.bonus)
+                        + num(effects.attackPenalty)),
+                    ...featureParts(system.combat?.attack?.bonusBreakdown),
+                    woundPart("Wounds", effects.attackPenalty)
+                ])
+            })),
+            ...this.context.defenseTiles.map(tile => ({
+                ...tile,
+                kind: "defend",
+                // The armour bonus used to live in the "In effect" panel, a
+                // column away from the button that adds it. This is where it
+                // belongs.
+                tip: tooltip(`Roll ${tile.label}`, [
+                    part("Dexterity", Math.max(0, dex)),
+                    ...armourParts(items),
+                    part("Encumbrance", -num(system.inventory?.encumbrance)),
+                    woundPart("Wounds", effects.defensePenalty)
+                ])
+            }))
         ];
 
         this.context.hpBar = hpBar(system.hp?.value, system.hp?.max);
@@ -191,8 +229,28 @@ class ContextEnhancer {
             resetLabel: RESET_LABELS[entry.track.reset] ?? ""
         }));
 
-        this.context.attributeTiles = attributeTiles(system.attributes);
-        this.context.skillChips = skillChips(system.skills);
+        this.context.attributeTiles = attributeTiles(system.attributes).map(tile => ({
+            ...tile,
+            tip: tooltip(`Roll ${tile.label}`, [
+                part(`${tile.label} ${tile.value}`, tile.mod),
+                woundPart("Wounds", tile.mod - tile.effectiveMod)
+            ])
+        }));
+
+        this.context.skillChips = skillChips(system.skills).map(chip => {
+            const skill = system.skills?.[chip.key] ?? {};
+            return {
+                ...chip,
+                tip: tooltip(`Roll ${chip.label}`, [
+                    ...featureParts(skill.breakdown),
+                    ...featureParts(skill.noiseBreakdown)
+                ], {
+                    note: chip.bonus === 0 && !(skill.breakdown ?? []).length
+                        ? "Rolled on the attribute alone."
+                        : ""
+                })
+            };
+        });
         this.context.magicDice = magicDicePips(system.magicDiceCurrent, system.magicDiceMax);
 
         // The field edits what was granted by hand, not the derived total --
@@ -204,8 +262,29 @@ class ContextEnhancer {
         });
         this.context.castingOptions = castingOptions(system.magicDiceCurrent);
         this.context.encumbranceNote = encumbranceNote(system.inventory);
-        this.context.inEffect = inEffectRows({ system, items });
         this.context.woundEffects = woundEffectRows(system.wounds?.effects);
+
+        // The foot of the sheet: everything currently costing you something,
+        // on one line that never changes height. See systems/status-bar for
+        // what collapses and why conditions never do.
+        this.context.statusBar = statusBar({
+            resources: [
+                { key: "XP", value: this.context.xpBar.xp, sub: `/${this.context.xpBar.next}`,
+                  title: `${this.context.xpBar.xp} experience. ${this.context.xpBar.needed} more to level.` },
+                { key: "HAUL", value: this.context.haul, sub: "s",
+                  title: "Silver carried out, not yet banked." },
+                { key: "SLOTS", value: num(system.inventory?.used), sub: `/${num(system.inventory?.max)}`,
+                  title: "Inventory slots filled." }
+            ],
+            conditions: this.context.conditions.conditions,
+            wounds: this.context.woundEffects,
+            kit: { ...wornKit(items), noisy: system.noise?.pieces ?? [] },
+            load: {
+                total: num(system.inventory?.encumbrance),
+                fromSlots: num(system.inventory?.slotEncumbrance),
+                fromKit: num(system.inventory?.equipmentEncumbrance)
+            }
+        });
         this.context.inflictsFrom = inflictedWoundTable({ items, system });
         this.context.itemsByKind = partitionItems(items);
         return this;

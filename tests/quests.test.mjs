@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -206,10 +208,23 @@ describe("objective kinds", () => {
     });
 });
 
-/** Foundry namespaces a package's subtypes; the sheet is registered by it. */
 describe("the objective subtype", () => {
-    it("is namespaced to this system", () => {
-        expect(OBJECTIVE_TYPE).toBe("glog2d6.objective");
+    /**
+     * Foundry prefixes a subtype with its package id only for MODULES. A
+     * system's own subtypes, declared in system.json's documentTypes, keep
+     * the bare name. Prefixed, the server hunts for a module called glog2d6,
+     * finds none, and refuses every page: "is not a valid type for the
+     * JournalEntryPage Document class [No packages detected]".
+     */
+    it("is bare, because this is a system and not a module", () => {
+        expect(OBJECTIVE_TYPE).toBe("objective");
+        expect(OBJECTIVE_TYPE).not.toContain(".");
+    });
+
+    it("is the name the manifest declares", () => {
+        const manifest = JSON.parse(
+            readFileSync(resolve(import.meta.dirname, "..", "system.json"), "utf8"));
+        expect(manifest.documentTypes.JournalEntryPage).toHaveProperty(OBJECTIVE_TYPE);
     });
 });
 

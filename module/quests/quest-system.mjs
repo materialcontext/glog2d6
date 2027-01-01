@@ -109,8 +109,8 @@ async function applyVisibility({ uuid, visible }) {
  */
 export function initQuests(toggleLog) {
     // Subtypes of anything but an Actor or an Item come from a data model
-    // rather than template.json, under the key Foundry gives a package's own
-    // subtypes.
+    // rather than template.json, keyed by the subtype's own name -- bare,
+    // because only a module's subtypes are prefixed with its package id.
     CONFIG.JournalEntryPage.dataModels[OBJECTIVE_TYPE] = ObjectiveModel;
 
     // Catalogues, not switches: a module adds an entry and the sheet offers

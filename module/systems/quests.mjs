@@ -13,7 +13,7 @@
  *     JournalEntryPage     the brief: ordinary rich text, so the GM keeps the
  *                          whole journal editor.
  *     JournalEntryPage     an objective, one per page, typed
- *       (objective)        `glog2d6.objective`.
+ *       (objective)        `objective`.
  *
  * Visibility is document ownership, never a field. A page a player may not
  * see is never sent to their client, which is also why a player's progress
@@ -26,8 +26,16 @@ export const FLAG_SCOPE = "glog2d6";
 /** Marks a JournalEntry as a quest, so folders stay the GM's business. */
 export const QUEST_FLAG = "quest";
 
-/** The namespaced subtype key. Foundry prefixes package subtypes this way. */
-export const OBJECTIVE_TYPE = "glog2d6.objective";
+/**
+ * The subtype key, as it appears in a page's `type`.
+ *
+ * Bare, not `glog2d6.objective`. Foundry prefixes a subtype with the package
+ * id only for MODULES, to mark where it came from; a system's own subtypes
+ * from `documentTypes` in system.json keep the name as written. Prefixed, the
+ * server looks for a module called glog2d6, finds none, and rejects every
+ * page with "is not a valid type ... [No packages detected]".
+ */
+export const OBJECTIVE_TYPE = "objective";
 
 /* -------------------------------------------- */
 /*  State                                       */

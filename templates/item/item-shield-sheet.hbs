@@ -36,6 +36,30 @@
         </div>
     </div>
 
+    {{!-- A house rule: the core rules give armour encumbrance, swimming and
+          an endurance check, and nothing about sound. Sneak, though, is
+          defined as moving "without being heard", so the hook was there and
+          only the rule was missing. Carried per item rather than derived
+          from the weight class, because the interesting cases are the
+          exceptions -- quiet plate, a shield that bangs off everything. --}}
+    <div class="form-group flex flex-col flex-gap-2 mt-15">
+        <label class="flex flex-center flex-gap-4">
+            <input type="checkbox" name="system.noisy" {{#if system.noisy}}checked{{/if}}
+                class="clickable" />
+            <span class="text-small text-bold text-upper text-muted">Noisy</span>
+        </label>
+    </div>
+
+    {{#if system.noisy}}
+    <div class="form-group flex flex-col flex-gap-2">
+        <label for="system.noisePenalty" class="text-small text-bold text-upper text-muted">Sneak Penalty</label>
+        <input type="number" name="system.noisePenalty" value="{{system.noisePenalty}}" min="0"
+            class="input text-center" />
+        <span class="text-small text-muted">Sneak only. Hide is about being seen and Disguise about being
+            read; neither gets worse because you clank.</span>
+    </div>
+    {{/if}}
+
     <div class="form-group flex flex-col flex-gap-2 mt-15">
         <label for="system.description" class="text-small text-bold text-upper text-muted">Description</label>
         <textarea name="system.description" rows="8" class="input">{{system.description}}</textarea>

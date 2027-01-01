@@ -156,68 +156,35 @@ export function encumbranceNote(inventory = {}) {
 }
 
 /**
- * The "In effect" panel: everything currently changing a number you would
- * otherwise read straight off the sheet. A row is only worth printing when it
- * differs from the plain case, except movement and encumbrance, which are
- * always worth a glance.
+ * Worn armour and shields, and what shape they are in.
+ *
+ * All that is left of the old "In effect" panel's armour row. The defence
+ * bonus itself went to the Defend button's tooltip, next to the number it
+ * changes; only the breakage belongs in the status bar, because a broken
+ * piece is a thing currently costing you something.
  */
-export function inEffectRows({ system = {}, items = [] } = {}) {
-    const rows = [];
-    const details = system.details ?? {};
-    const base = num(details.movement);
-    const effective = details.effectiveMovement === undefined
-        ? base
-        : num(details.effectiveMovement);
-
-    rows.push({
-        label: "Movement",
-        value: effective === base ? `${base}` : `${effective} (was ${base})`,
-        impaired: effective < base
-    });
-
+export function wornKit(items = []) {
     const worn = items.filter(item =>
-        BREAKABLE_TYPES.includes(item?.type) && item?.system?.equipped
-    );
+        BREAKABLE_TYPES.includes(item?.type) && item?.system?.equipped);
 
     const armour = worn.filter(item => item.type === "armor" || item.type === "shield");
-    if (armour.length) {
-        const broken = armour.filter(item => BreakageCalculator.isBroken(item.system?.breakage?.level));
-        const damaged = armour.filter(item => BreakageCalculator.isDamaged(item.system?.breakage?.level));
-        const note = broken.length
-            ? `${broken.length} broken`
-            : damaged.length ? `${damaged.length} damaged` : "sound";
-
-        rows.push({
-            label: "Armour",
-            value: `+${num(system.defense?.armor)} · ${note}`,
-            impaired: broken.length > 0 || damaged.length > 0
-        });
-    }
-
     const weapons = worn.filter(item => item.type === "weapon");
-    const hurtWeapon = weapons.find(item => !BreakageCalculator.isFine(item.system?.breakage?.level));
-    if (hurtWeapon) {
-        rows.push({
-            label: "Weapon",
-            value: `${hurtWeapon.name} · ${BreakageCalculator.label(hurtWeapon.system?.breakage?.level).toLowerCase()}`,
-            impaired: true
-        });
-    }
 
-    // Just the number here: the inventory bar is where the breakdown fits.
-    const encumbrance = num(system.inventory?.encumbrance);
-    rows.push({
-        label: "Encumbrance",
-        value: encumbrance > 0 ? `\u2212${encumbrance}` : "none",
-        impaired: encumbrance > 0
-    });
-
-    return rows;
+    return {
+        broken: armour.filter(item => BreakageCalculator.isBroken(item.system?.breakage?.level)).length,
+        damaged: armour.filter(item => BreakageCalculator.isDamaged(item.system?.breakage?.level)).length,
+        weapons: weapons
+            .filter(item => !BreakageCalculator.isFine(item.system?.breakage?.level))
+            .map(item => ({
+                name: item.name,
+                state: BreakageCalculator.label(item.system?.breakage?.level).toLowerCase()
+            }))
+    };
 }
 
 /**
- * Wound penalties, as rows the same panel can print underneath. The wounds
- * panel says *what* you are carrying; this says what it is costing you.
+ * Wound penalties, as entries the status bar can collapse. The wounds panel
+ * says *what* you are carrying; this says what it is costing you.
  */
 export function woundEffectRows(effects = {}) {
     const rows = [];

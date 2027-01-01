@@ -14,7 +14,7 @@ import {
     encumbranceNote,
     featureBadge,
     hpBar,
-    inEffectRows,
+    wornKit,
     inflictedWoundTable,
     itemSummary,
     magicDiceFields,
@@ -23,6 +23,8 @@ import {
     skillChips,
     woundEffectRows
 } from "../module/actor/sheet-readouts.mjs";
+import { statusBar } from "../module/systems/status-bar.mjs";
+import { conditionSummary } from "../module/systems/conditions.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const read = path => readFileSync(resolve(ROOT, path), "utf8");
@@ -195,8 +197,22 @@ function context({ loaded, mode, editMode = false }) {
         }),
         castingOptions: castingOptions(system.magicDiceCurrent),
         encumbranceNote: encumbranceNote(system.inventory),
-        inEffect: inEffectRows({ system, items: list }),
         woundEffects: woundEffectRows(system.wounds.effects),
+        statusBar: statusBar({
+            resources: [
+                { key: "XP", value: 0, sub: "/5", title: "experience" },
+                { key: "HAUL", value: 0, sub: "s", title: "silver" },
+                { key: "SLOTS", value: system.inventory.used ?? 0, sub: `/${system.inventory.max ?? 0}`, title: "slots" }
+            ],
+            conditions: conditionSummary(system.attributes).conditions,
+            wounds: woundEffectRows(system.wounds.effects),
+            kit: { ...wornKit(list), noisy: [] },
+            load: {
+                total: system.inventory.encumbrance ?? 0,
+                fromSlots: system.inventory.slotEncumbrance ?? 0,
+                fromKit: system.inventory.equipmentEncumbrance ?? 0
+            }
+        }),
         inflictsFrom: inflictedWoundTable({ items: list, system }),
         itemsByKind: partitionItems(list)
     };
@@ -300,12 +316,24 @@ describe("the compact sheet", () => {
 /* -------------------------------------------- */
 
 describe("the full sheet", () => {
-    it("shows features, wounds, spells and effects without a tab between them", () => {
+    it("shows features, wounds, spells and the status bar without a tab between them", () => {
         const d = render("full", { loaded: true });
         expect(d.querySelector(".feature-card")).not.toBeNull();
         expect(d.querySelector(".glog-wound")).not.toBeNull();
         expect(d.querySelector(".glog-spell")).not.toBeNull();
-        expect(d.querySelector(".glog-effects")).not.toBeNull();
+        expect(d.querySelector(".glog-status")).not.toBeNull();
+    });
+
+    /**
+     * The bar exists to keep one height. A group that collapsed must not
+     * also print its entries in the bar, or it would be taller when loaded
+     * than the panel it replaced.
+     */
+    it("keeps the status bar to a single row of its own", () => {
+        const d = render("full", { loaded: true });
+        const bar = d.querySelector(".glog-status");
+        expect(bar).not.toBeNull();
+        expect(bar.querySelectorAll(".glog-status-drawer")).toHaveLength(0);
     });
 
     /** Notes is the only thing left behind a tab. */
@@ -526,7 +554,9 @@ describe("the sheet's wiring", () => {
             // Bound by class rather than by action name.
             "heal", "rest", "torch", "trauma", "movement", "toggle-torch",
             // The engine: silver carried out becomes experience.
-            "bank-haul"
+            "bank-haul",
+            // The status bar's drawers.
+            "status-group"
         ]);
 
         for (const doc of [render("full", { loaded: true }), render("compact", { loaded: true })]) {

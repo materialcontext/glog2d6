@@ -12,6 +12,8 @@
 
 import { CAROUSE_TIERS, affordCarouse, availableActions, tierFor } from "./downtime.mjs";
 import { TURN_KINDS, advance, clockReading, newDelve, overdue } from "./delve.mjs";
+import { RESETS } from "./tracks.mjs";
+import { resetTracks } from "./tracks-tracker.mjs";
 import { firePrompt } from "./prompts.mjs";
 
 const SETTING = "delveClock";
@@ -78,6 +80,9 @@ export async function passTurn({ kind = "move", noisy = false } = {}) {
 /** Start again: a new delve, a clean clock. */
 export async function resetDelve() {
     await write(newDelve());
+
+    // A delve ending is what "resets each delve" was always waiting for.
+    await resetTracks(RESETS.DELVE);
     await ChatMessage.create({ whisper: gm(), speaker: { alias: "The Delve" }, content:
         `<div class="section p-10 border-primary"><b>The clock is back to zero.</b></div>` });
 }
@@ -142,6 +147,10 @@ export async function showDowntime(actor) {
             <div class="text-small text-muted">Carousing: ${CAROUSE_TIERS.map(t => `${t.label} ${t.silver}s`).join(" \u00b7 ")}</div>
         </div>` });
     await firePrompt("downtime", { note: "Downtime. Things that only happen between delves." });
+
+    // Downtime for this character clears this character's downtime tracks:
+    // favours called in, doses used up.
+    await resetTracks(RESETS.DOWNTIME, actor ? [actor] : null);
 }
 
 export function initDelve() {

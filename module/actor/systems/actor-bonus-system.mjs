@@ -1,6 +1,7 @@
 // module/actor/systems/actor-bonus-system.ms
 import { BonusCalculator } from "../../systems/bonus-calculator.mjs";
 import { conditionSummary } from "../../systems/conditions.mjs";
+import { noiseBreakdown, noisyPieces, sneakPenalty } from "../../systems/noise.mjs";
 
 export class ActorBonusSystem {
     constructor(actor) {
@@ -15,6 +16,7 @@ export class ActorBonusSystem {
             const bonuses = this.bonusCalculator.calculateBonuses();
             this.applyBonusesToActorData(bonuses);
             this.applyWoundPenalties();
+            this.applyNoise();
         } catch (error) { // we need to keep running but be made VERY aware
             console.error(`🚨 BONUS CALCULATION FAILED FOR ${this.actor.name.toUpperCase()}! 🚨`);
             console.error('Error details:', error);
@@ -78,6 +80,32 @@ export class ActorBonusSystem {
             defensePenalty: penalties.defensePenalty,
             reactionPenalty: penalties.reactionPenalty
         };
+    }
+
+    /**
+     * Armour that rattles, against Sneak alone.
+     *
+     * Applied after the bonuses rather than through the bonus pipeline
+     * because it is not a feature granting something: it is kit taking it
+     * away, and it has to land after the stealth handler has finished
+     * adding, or a Thief's template bonus would overwrite it.
+     */
+    applyNoise() {
+        const items = [...(this.actor.items ?? [])];
+        const penalty = sneakPenalty(items);
+
+        this.actor.system.noise = {
+            pieces: noisyPieces(items),
+            penalty
+        };
+
+        if (!penalty) return;
+
+        const sneak = this.actor.system.skills?.sneak;
+        if (!sneak) return;
+
+        sneak.bonus = (sneak.bonus || 0) - penalty;
+        sneak.noiseBreakdown = noiseBreakdown(items);
     }
 }
 
