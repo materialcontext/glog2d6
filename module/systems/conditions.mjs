@@ -263,22 +263,19 @@ export function worseOf(totals = []) {
 }
 
 /**
- * What the GM is asked for when an unreliable roll fails.
+ * The reminder an unreliable roll leaves when it fails.
  *
  * Trembling and Insane do not merely make a character worse at things. The
  * hand goes somewhere else, the reasoning arrives somewhere else: on a failure
  * the result is a different thing happening, not the intended thing failing to
- * happen. That is a sentence only the GM can write, so the system asks for it
- * rather than rolling for it.
+ * happen. That sentence is the GM's to write, so the card names the condition
+ * and the verdict and gets out of the way.
  *
  * @param {object} by  The condition that made the roll unreliable.
  * @returns {string}
  */
 export function unintendedPrompt(by) {
-    if (by?.axis === "mental") {
-        return "They reached a conclusion. It is not the one they were reasoning towards -- say what they now believe.";
-    }
-    return "Their body did something. It is not what they intended -- say what it did instead.";
+    return `${by?.name ?? "Unreliable"} - Failure`;
 }
 
 /**
@@ -323,7 +320,7 @@ export function readDoubles(conditions, { doubleSixes = false, snakeEyes = false
         doubleSixes: false,
         snakeEyes: true,
         cursed: true,
-        prompt: "Doomed: add a catastrophic coincidence. Something else that was already going wrong arrives now."
+        prompt: `${CONDITIONS.cha.name} - Failure`
     };
 }
 

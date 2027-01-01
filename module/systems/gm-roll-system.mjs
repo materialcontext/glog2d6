@@ -77,15 +77,19 @@ export const ROLL_TYPES = Object.freeze(Object.fromEntries(
  * looks unlucky for a month.
  */
 function conditionNote(result) {
-    const notes = [];
-    if (result.unreliable) {
-        notes.push(`${result.condition}: rolled twice, ${result.discarded} discarded.`);
+    const lines = [];
+
+    // The verdict the GM owes a sentence for, named once and plainly.
+    for (const verdict of [result.unintended, result.cursedPrompt]) {
+        if (verdict) lines.push(`<div class="text-small"><strong>${verdict}</strong></div>`);
     }
-    if (result.unintended) notes.push(result.unintended);
-    if (result.cursedPrompt) notes.push(result.cursedPrompt);
-    return notes.length
-        ? `<div class="text-small text-muted">${notes.join(" ")}</div>`
-        : "";
+
+    // The mechanical detail sits under it, without repeating the name.
+    if (result.unreliable) {
+        lines.push(`<div class="text-small text-muted">Rolled twice, ${result.discarded} discarded.</div>`);
+    }
+
+    return lines.join("");
 }
 
 /** The faces a 2d6 actually came up on, whatever the roll chose to analyse. */

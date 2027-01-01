@@ -190,16 +190,14 @@ describe("losing the control: Trembling and Insane", () => {
         expect(blocksRoll(["insane"], "wis").blocked).toBe(false);
     });
 
-    it("asks the GM for a different result, not a worse one", () => {
-        // The hand goes somewhere else; the reasoning arrives somewhere else.
-        expect(unintendedPrompt(CONDITIONS.dex)).toContain("not what they intended");
-        expect(unintendedPrompt(CONDITIONS.wis)).toContain("not the one they were reasoning towards");
+    it("names the condition and the verdict, and nothing else", () => {
+        // The sentence is the GM's to write; the card gets out of the way.
+        expect(unintendedPrompt(CONDITIONS.dex)).toBe("Trembling - Failure");
+        expect(unintendedPrompt(CONDITIONS.wis)).toBe("Insane - Failure");
     });
 
-    it("asks in the body's words or the mind's, as the condition requires", () => {
-        expect(unintendedPrompt(CONDITIONS.dex)).toContain("body");
-        expect(unintendedPrompt(CONDITIONS.wis)).toContain("believe");
-        expect(unintendedPrompt(undefined)).toContain("body");
+    it("still says something when handed nothing", () => {
+        expect(unintendedPrompt(undefined)).toBe("Unreliable - Failure");
     });
 
     it("says so in the effect text, so the card carries the rider", () => {
@@ -299,8 +297,8 @@ describe("Doomed", () => {
         });
     });
 
-    it("owes the table a catastrophic coincidence when it turns", () => {
-        expect(readDoubles(["doomed"], { face: 4 }).prompt).toContain("catastrophic coincidence");
+    it("leaves the same reminder when it turns", () => {
+        expect(readDoubles(["doomed"], { face: 4 }).prompt).toBe("Doomed - Failure");
         expect(readDoubles(["doomed"], { doubleSixes: true, face: 6 }).prompt).toBe("");
     });
 
@@ -333,6 +331,11 @@ describe("Doomed", () => {
     it("says what it does in its own words", () => {
         expect(CONDITIONS.cha.effect).toContain("except double sixes");
         expect(CONDITIONS.cha.effect).toContain("catastrophic coincidence");
+    });
+
+    it("reads as a reminder, not as a field to fill in", () => {
+        // Static text in the card; the GM answers it at the table.
+        expect(read("module/systems/gm-roll-system.mjs")).not.toContain("<input");
     });
 });
 
