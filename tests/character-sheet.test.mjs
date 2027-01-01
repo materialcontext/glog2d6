@@ -199,11 +199,6 @@ function context({ loaded, mode, editMode = false }) {
         encumbranceNote: encumbranceNote(system.inventory),
         woundEffects: woundEffectRows(system.wounds.effects),
         statusBar: statusBar({
-            resources: [
-                { key: "XP", value: 0, sub: "/5", title: "experience" },
-                { key: "HAUL", value: 0, sub: "s", title: "silver" },
-                { key: "SLOTS", value: system.inventory.used ?? 0, sub: `/${system.inventory.max ?? 0}`, title: "slots" }
-            ],
             conditions: conditionSummary(system.attributes).conditions,
             wounds: woundEffectRows(system.wounds.effects),
             kit: { ...wornKit(list), noisy: [] },
@@ -752,6 +747,49 @@ describe("the sheets that are not characters", () => {
             .split("minmax").length - 1;
 
         expect(columns, `${tiles} tiles in ${columns} columns will wrap`).toBe(tiles);
+    });
+
+    /**
+     * XP and haul were a third tile in a two-column band and wrapped over
+     * the skills beneath. They have one home now, and the band is not it.
+     */
+    it("keeps XP and haul out of the band entirely", () => {
+        const band = read("templates/actor/parts/band.hbs");
+        expect(band).not.toContain("system.xp.value");
+        expect(band).not.toContain("system.wealth.hauled");
+        expect(band).not.toContain("bank-haul");
+    });
+
+    it("puts XP and haul in the status bar, editable, and banks from there", () => {
+        const bar = read("templates/actor/parts/status-bar.hbs");
+        expect(bar).toContain('name="system.xp.value"');
+        expect(bar).toContain('name="system.wealth.hauled"');
+        expect(bar).toContain("bank-haul");
+    });
+
+    /**
+     * The inventory panel heads itself with slots. The bar saying it again
+     * was the sheet printing one number in two places.
+     */
+    it("leaves slots to the inventory panel that already heads itself with them", () => {
+        const d = render("full", { loaded: true });
+        // What is drawn, not what the source says: the template's own
+        // comment explains the absence and would match a source search.
+        expect(d.querySelector(".glog-status").textContent).not.toMatch(/slots/i);
+        expect(read("templates/actor/parts/panel-carry.hbs")).toMatch(/Slots/i);
+    });
+
+    it("renders XP with no denominator", () => {
+        const d = render("full", { loaded: true });
+        const xp = d.querySelector(".glog-status-res");
+        expect(xp).not.toBeNull();
+        expect(xp.textContent).not.toContain("/");
+    });
+
+    it("gives the status bar its own type rather than inheriting it", () => {
+        const css = read("glog2d6.css");
+        const rule = css.slice(css.indexOf(".glog-sheet .glog-status {"));
+        expect(rule.slice(0, rule.indexOf("}"))).toContain("font-size:");
     });
 
     it("keeps the band free of anything that varies in height", () => {

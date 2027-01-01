@@ -268,14 +268,6 @@ class ContextEnhancer {
         // on one line that never changes height. See systems/status-bar for
         // what collapses and why conditions never do.
         this.context.statusBar = statusBar({
-            resources: [
-                { key: "XP", value: this.context.xpBar.xp, sub: `/${this.context.xpBar.next}`,
-                  title: `${this.context.xpBar.xp} experience. ${this.context.xpBar.needed} more to level.` },
-                { key: "HAUL", value: this.context.haul, sub: "s",
-                  title: "Silver carried out, not yet banked." },
-                { key: "SLOTS", value: num(system.inventory?.used), sub: `/${num(system.inventory?.max)}`,
-                  title: "Inventory slots filled." }
-            ],
             conditions: this.context.conditions.conditions,
             wounds: this.context.woundEffects,
             kit: { ...wornKit(items), noisy: system.noise?.pieces ?? [] },

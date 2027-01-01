@@ -1,18 +1,44 @@
 {{!-- The foot of the sheet, spanning every column: everything currently
       costing you something, on one line that never changes height.
 
+      XP and haul live here and nowhere else. They were in the band, which is
+      one fixed 52px row, and a third tile in its two-column grid is what
+      broke that layout once already. Slots are not here at all: the
+      inventory panel heads itself with them, and the bar should not say
+      twice what the sheet already says once.
+
+      XP carries no denominator. The next threshold is a rule rather than a
+      score, and "0/1" read as though a level were one experience away.
+
       Anything that opens is a <button>, raised and carrying a caret. Anything
       flat is a <span> and does nothing. The two must never look alike, or
       players stop trying either. --}}
 <div class="glog-status" role="group" aria-label="Status">
 
     <div class="glog-status-fixed">
-        {{#each statusBar.resources as |row|}}
-        <span class="glog-status-res" title="{{row.title}}">
-            <span class="glog-status-k">{{row.key}}</span>
-            <span class="glog-status-v">{{row.value}}</span><span class="glog-status-sub">{{row.sub}}</span>
-        </span>
-        {{/each}}
+        <label class="glog-status-res{{#if readyToLevel}} is-ready{{/if}}"
+            title="{{xpBar.xp}} experience. {{xpBar.needed}} more to level.">
+            <span class="glog-status-k">XP</span>
+            {{#if editMode}}
+            <input name="system.xp.value" type="number" min="0" value="{{system.xp.value}}"
+                class="glog-status-input" />
+            {{else}}
+            <span class="glog-status-v">{{xpBar.xp}}</span>
+            {{#if readyToLevel}}<span class="glog-status-flag">LEVEL UP</span>{{/if}}
+            {{/if}}
+        </label>
+
+        <label class="glog-status-res{{#unless editMode}} clickable{{/unless}}"
+            {{~#unless editMode}} data-action="bank-haul"{{/unless}}
+            title="Silver carried out, not yet banked.{{#unless editMode}} Click to bank it as experience.{{/unless}}">
+            <span class="glog-status-k">HAUL</span>
+            {{#if editMode}}
+            <input name="system.wealth.hauled" type="number" min="0" value="{{system.wealth.hauled}}"
+                class="glog-status-input" />
+            {{else}}
+            <span class="glog-status-v">{{haul}}<span class="glog-status-sub">s</span></span>
+            {{/if}}
+        </label>
     </div>
 
     <div class="glog-status-flow">
