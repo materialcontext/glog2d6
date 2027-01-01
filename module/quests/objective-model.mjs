@@ -3,9 +3,9 @@
  *
  * Subtypes of documents other than Actor and Item do not come from
  * template.json -- they are a `TypeDataModel` registered into
- * `CONFIG.JournalEntryPage.dataModels` under the namespaced key Foundry gives
- * a package's subtypes. The manifest declares the type and which of its
- * fields hold rich text.
+ * `CONFIG.JournalEntryPage.dataModels` under the subtype's own name. The
+ * manifest declares the type and which of its fields hold rich text. The key
+ * is bare: only a module's subtypes carry a package prefix.
  *
  * The schema is only shape and bounds. What the numbers mean lives in
  * systems/quests, which knows nothing about Foundry.
