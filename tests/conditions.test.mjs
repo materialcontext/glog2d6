@@ -440,18 +440,33 @@ describe("the wiring", () => {
 
     it("puts them on the sheet, and registers the tracker", () => {
         expect(read("module/actor/data-context-builder.mjs")).toContain("conditionSummary(system.attributes)");
-        // In the character column, not the band: the band is one fixed 52px
-        // row and a condition list is a variable number of them.
-        expect(read("templates/actor/parts/panel-character.hbs")).toContain("conditions.any");
+        // In the status bar at the foot of the sheet, with everything else
+        // currently costing you something -- not in the band, which is one
+        // fixed 52px row, and no longer heading the character column.
+        expect(read("templates/actor/parts/status-bar.hbs")).toContain("statusBar.conditions");
         expect(read("templates/actor/parts/band.hbs")).not.toContain("conditions.any");
+        expect(read("templates/actor/parts/panel-character.hbs")).not.toContain("conditions.any");
         expect(read("glog2d6.mjs")).toContain("initConditions()");
     });
 
-    it("styles every class the band draws", () => {
+    it("styles every class the status bar draws", () => {
         const css = read("glog2d6.css");
-        for (const cls of ["glog-conditions", "glog-condition", "glog-condition-name",
-                           "glog-condition-attr", "is-incapable", "is-unreliable", "is-cursed"]) {
+        for (const cls of ["glog-status-chip", "is-condition", "glog-status-cond-name",
+                           "glog-status-cond-attr", "is-incapable", "is-unreliable",
+                           "is-fragile", "is-cursed"]) {
             expect(css, `missing .${cls}`).toContain(`.${cls}`);
+        }
+    });
+
+    /**
+     * Every kind a condition can have needs a colour of its own, or the chip
+     * says nothing beyond its name. This catches a seventh kind being added
+     * to systems/conditions without the stylesheet hearing about it.
+     */
+    it("gives every kind its own colour", () => {
+        const css = read("glog2d6.css");
+        for (const kind of Object.values(CONDITION_KINDS)) {
+            expect(css, `no colour for .is-${kind}`).toContain(`.glog-status-chip.is-${kind}`);
         }
     });
 });

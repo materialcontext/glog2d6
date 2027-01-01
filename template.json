@@ -252,6 +252,8 @@
             "type": "light",
             "armorBonus": 1,
             "encumbrancePenalty": 0,
+            "noisy": false,
+            "noisePenalty": 0,
             "breakage": {
                 "level": 0,
                 "maxLevel": 2
@@ -269,6 +271,8 @@
             "description": "",
             "armorBonus": 1,
             "slots": 1,
+            "noisy": false,
+            "noisePenalty": 0,
             "breakage": {
                 "level": 0,
                 "maxLevel": 2

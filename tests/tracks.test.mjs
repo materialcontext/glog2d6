@@ -13,7 +13,8 @@ import {
     step,
     templateCount,
     trackFor,
-    tracksFor
+    tracksFor,
+    tracksToReset
 } from "../module/systems/tracks.mjs";
 
 const feature = (name, system = {}) => ({
@@ -140,5 +141,64 @@ describe("moving a track", () => {
 
     it("draws filled pips first", () => {
         expect(pips({ value: 2, max: 3 })).toEqual([{ filled: true }, { filled: true }, { filled: false }]);
+    });
+});
+
+
+/**
+ * A reset scope used to be a caption and nothing else: `resetsOn` was
+ * exported, tested, and called by no production code, so "Resets each scene"
+ * described an intention while the number sat there across a whole campaign.
+ * These pin the part that decides what a moment actually clears.
+ */
+describe("what a moment clears on one character", () => {
+    const withTrack = (name, value, over = {}) => ({
+        name: "Someone",
+        items: [feature(name, { track: { enabled: true, value, ...over } })]
+    });
+
+    it("clears a track whose scope matches", () => {
+        const due = tracksToReset(withTrack("Calculated Casualties", 2), RESETS.SCENE);
+        expect(due).toHaveLength(1);
+        expect(due[0].from).toBe(2);
+        expect(due[0].label).toBe("Expendable");
+    });
+
+    it("leaves a track of another scope alone", () => {
+        expect(tracksToReset(withTrack("Calculated Casualties", 2), RESETS.DOWNTIME)).toEqual([]);
+    });
+
+    it("says nothing about a track already at zero", () => {
+        expect(tracksToReset(withTrack("Calculated Casualties", 0), RESETS.SCENE)).toEqual([]);
+    });
+
+    it("clears nothing on never, however it is asked", () => {
+        const kept = withTrack("Always Prepared", 2);
+        expect(tracksToReset(kept, RESETS.NEVER)).toEqual([]);
+        expect(tracksToReset(kept, null)).toEqual([]);
+        expect(tracksToReset(kept, undefined)).toEqual([]);
+    });
+
+    it("reads the scope written on the feature, not just the shipped map", () => {
+        const house = withTrack("A Feature Of Mine", 3, { label: "Rounds held", reset: RESETS.DELVE });
+        expect(tracksToReset(house, RESETS.DELVE)).toHaveLength(1);
+        expect(tracksToReset(house, RESETS.SCENE)).toEqual([]);
+    });
+
+    it("carries the item id, so the adapter knows what to write", () => {
+        const [due] = tracksToReset(withTrack("Poisoner", 3), RESETS.DOWNTIME);
+        expect(due.id).toBe("poisoner");
+        expect(due.name).toBe("Poisoner");
+    });
+
+    it("ignores a feature that is not active", () => {
+        const benched = {
+            name: "Someone",
+            items: [{
+                id: "x", type: "feature", name: "Calculated Casualties",
+                system: { active: false, track: { enabled: true, value: 2 } }
+            }]
+        };
+        expect(tracksToReset(benched, RESETS.SCENE)).toEqual([]);
     });
 });

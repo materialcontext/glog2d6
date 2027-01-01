@@ -1,5 +1,11 @@
-{{!-- Column 3, row 3: magic, out of the tab strip entirely, and a running
-      account of everything currently bending the numbers above. --}}
+{{!-- Column 3, row 3: magic, out of the tab strip entirely, and under it the
+      other counts play spends and restores.
+
+      The "In effect" panel used to sit here, listing everything bending the
+      numbers above. It said movement twice (the band already prints it, with
+      its own "was"), hid the armour bonus from the Defend button that uses
+      it, and grew without limit. Its contents are in the status bar and the
+      button tooltips now. --}}
 <section class="glog-col glog-col-magic">
 
     <div class="glog-panel glog-panel-grow">
@@ -59,26 +65,43 @@
         </div>
     </div>
 
+    {{!-- The counts a feature already asks you to keep in your head. Under
+          Spells because magic dice are the same shape of thing -- a resource
+          with a ceiling that play spends and a moment restores -- and a
+          player looking for one is looking for the other. --}}
+    {{#if tracks.length}}
     <div class="glog-panel">
         <header class="glog-panel-head">
-            <span class="glog-panel-title is-quiet">In effect</span>
+            <span class="glog-panel-title">Trackers</span>
         </header>
-        <div class="glog-panel-body glog-panel-padded glog-effects">
-            {{#each inEffect as |row|}}
-            <div class="glog-effect">
-                <span class="glog-effect-label">{{row.label}}</span>
-                <span class="glog-effect-value{{#if row.impaired}} is-impaired{{/if}}" title="{{row.value}}">{{row.value}}</span>
+        <div class="glog-panel-body">
+            {{#each tracks as |entry|}}
+            <div class="glog-track" data-item-id="{{entry.id}}" title="{{entry.track.note}}">
+                <div class="glog-track-head">
+                    <span class="glog-track-label">{{entry.track.label}}</span>
+                    <span class="glog-track-source">{{entry.name}}</span>
+                </div>
+                <div class="glog-track-body">
+                    {{#if entry.pips.length}}
+                    <span class="glog-pips">
+                        {{#each entry.pips as |pip|}}
+                        <span class="glog-pip{{#unless pip.filled}} is-spent{{/unless}}"></span>
+                        {{/each}}
+                    </span>
+                    {{else}}
+                    <span class="glog-track-count">{{entry.track.value}}</span>
+                    {{/if}}
+                    <span class="glog-track-step">
+                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="-1"
+                            title="Spend one" {{#unless entry.canSpend}}disabled{{/unless}}>&minus;</button>
+                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="1"
+                            title="Take one" {{#unless entry.canGain}}disabled{{/unless}}>+</button>
+                    </span>
+                </div>
+                <div class="glog-track-note">{{entry.resetLabel}}</div>
             </div>
             {{/each}}
-            {{#if woundEffects.length}}
-            <div class="glog-effect-rule">From wounds</div>
-            {{#each woundEffects as |row|}}
-            <div class="glog-effect">
-                <span class="glog-effect-label">{{row.label}}</span>
-                <span class="glog-effect-value is-impaired" title="{{row.value}}">{{row.value}}</span>
-            </div>
-            {{/each}}
-            {{/if}}
         </div>
     </div>
+    {{/if}}
 </section>

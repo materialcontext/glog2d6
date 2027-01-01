@@ -16,7 +16,7 @@ import {
     defenseTiles,
     encumbranceNote,
     hpBar,
-    inEffectRows,
+    wornKit,
     inflictedWoundTable,
     magicDiceFields,
     magicDicePips,
@@ -27,7 +27,14 @@ import {
 import { DEFAULT_SHEET_MODE, SHEET_MODES, modeToggleLabel, normalizeMode } from './sheet-mode.mjs';
 import { progress, readyToLevel } from '../systems/advancement.mjs';
 import { RESET_LABELS, canGain, canSpend, pips, tracksFor } from '../systems/tracks.mjs';
+import { statusBar } from '../systems/status-bar.mjs';
 import { conditionSummary } from '../systems/conditions.mjs';
+
+/** A missing slot count is zero, not NaN printed into the status bar. */
+const num = value => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+};
 
 export class DataContextBuilder {
     constructor(actor) {
@@ -204,8 +211,29 @@ class ContextEnhancer {
         });
         this.context.castingOptions = castingOptions(system.magicDiceCurrent);
         this.context.encumbranceNote = encumbranceNote(system.inventory);
-        this.context.inEffect = inEffectRows({ system, items });
         this.context.woundEffects = woundEffectRows(system.wounds?.effects);
+
+        // The foot of the sheet: everything currently costing you something,
+        // on one line that never changes height. See systems/status-bar for
+        // what collapses and why conditions never do.
+        this.context.statusBar = statusBar({
+            resources: [
+                { key: "XP", value: this.context.xpBar.xp, sub: `/${this.context.xpBar.next}`,
+                  title: `${this.context.xpBar.xp} experience. ${this.context.xpBar.needed} more to level.` },
+                { key: "HAUL", value: this.context.haul, sub: "s",
+                  title: "Silver carried out, not yet banked." },
+                { key: "SLOTS", value: num(system.inventory?.used), sub: `/${num(system.inventory?.max)}`,
+                  title: "Inventory slots filled." }
+            ],
+            conditions: this.context.conditions.conditions,
+            wounds: this.context.woundEffects,
+            kit: { ...wornKit(items), noisy: system.noise?.pieces ?? [] },
+            load: {
+                total: num(system.inventory?.encumbrance),
+                fromSlots: num(system.inventory?.slotEncumbrance),
+                fromKit: num(system.inventory?.equipmentEncumbrance)
+            }
+        });
         this.context.inflictsFrom = inflictedWoundTable({ items, system });
         this.context.itemsByKind = partitionItems(items);
         return this;

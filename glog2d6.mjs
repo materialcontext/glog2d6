@@ -13,6 +13,7 @@ import { setupSystemHooks } from './scripts/system-hooks.mjs';
 import { blowFrom, initGMRolls } from "./module/systems/gm-roll-system.mjs";
 import { initPrompts } from "./module/systems/prompts.mjs";
 import { initDelve } from "./module/systems/delve-tracker.mjs";
+import { initTracks } from "./module/systems/tracks-tracker.mjs";
 import { initConditions } from "./module/systems/conditions-tracker.mjs";
 import { initCasting } from "./module/systems/casting-tracker.mjs";
 import { applyDamage, initContestFlow } from "./module/systems/contest-flow.mjs";
@@ -112,6 +113,7 @@ Hooks.once('init', async function() {
     initGMRolls();
     initPrompts();
     initDelve();
+    initTracks();
     initConditions();
     initCasting();
     initContestFlow();
@@ -278,7 +280,8 @@ Hooks.once("ready", async function() {
         "tests",
         "panel-carry",
         "panel-character",
-        "panel-magic"
+        "panel-magic",
+        "status-bar"
     ]) {
         Handlebars.registerPartial(
             name,

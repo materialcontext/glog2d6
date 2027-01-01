@@ -1,65 +1,10 @@
 {{!-- Column 2, row 3: who you are. What you can do, and what has been done to
-      you -- the two halves of the same question, so they share a column. --}}
+      you -- the two halves of the same question, so they share a column.
+
+      Conditions used to head this column and now sit in the status bar at the
+      foot of the sheet, with the rest of what is currently costing you
+      something. Trackers moved under Spells. --}}
 <section class="glog-col glog-col-character">
-
-    {{!-- A spent attribute does not kill. It takes something, and the table
-          needs to be looking at what. This lives here rather than in the band
-          because the band is one fixed 52px row and this is a variable number
-          of them. --}}
-    {{#if conditions.any}}
-    <div class="glog-panel">
-        <header class="glog-panel-head">
-            <span class="glog-panel-title">Conditions</span>
-        </header>
-        <div class="glog-panel-body">
-            <div class="glog-conditions">
-                {{#each conditions.conditions}}
-                <div class="glog-condition is-{{kind}}" title="{{description}} &mdash; {{effect}}">
-                    <span class="glog-condition-name">{{name}}</span>
-                    <span class="glog-condition-attr">{{attribute}} 0</span>
-                </div>
-                {{/each}}
-            </div>
-        </div>
-    </div>
-    {{/if}}
-
-    {{!-- The counts six features already ask you to keep in your head. --}}
-    {{#if tracks.length}}
-    <div class="glog-panel">
-        <header class="glog-panel-head">
-            <span class="glog-panel-title">Tracks</span>
-        </header>
-        <div class="glog-panel-body">
-            {{#each tracks as |entry|}}
-            <div class="glog-track" data-item-id="{{entry.id}}" title="{{entry.track.note}}">
-                <div class="glog-track-head">
-                    <span class="glog-track-label">{{entry.track.label}}</span>
-                    <span class="glog-track-source">{{entry.name}}</span>
-                </div>
-                <div class="glog-track-body">
-                    {{#if entry.pips.length}}
-                    <span class="glog-pips">
-                        {{#each entry.pips as |pip|}}
-                        <span class="glog-pip{{#unless pip.filled}} is-spent{{/unless}}"></span>
-                        {{/each}}
-                    </span>
-                    {{else}}
-                    <span class="glog-track-count">{{entry.track.value}}</span>
-                    {{/if}}
-                    <span class="glog-track-step">
-                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="-1"
-                            title="Spend one" {{#unless entry.canSpend}}disabled{{/unless}}>&minus;</button>
-                        <button type="button" class="track-step" data-item-id="{{entry.id}}" data-step="1"
-                            title="Take one" {{#unless entry.canGain}}disabled{{/unless}}>+</button>
-                    </span>
-                </div>
-                <div class="glog-track-note">{{entry.resetLabel}}</div>
-            </div>
-            {{/each}}
-        </div>
-    </div>
-    {{/if}}
 
     <div class="glog-panel glog-panel-grow">
         <header class="glog-panel-head">

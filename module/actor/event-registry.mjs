@@ -99,7 +99,10 @@ export class ActionHandlerMap {
             'intimidate': (event) => this.sheet.rollHandler.handleIntimidateRoll(event),
 
             // The engine: silver carried out becomes experience
-            'bank-haul': (event) => this.sheet.handleBankHaul(event)
+            'bank-haul': (event) => this.sheet.handleBankHaul(event),
+
+            // The status bar's drawers
+            'status-group': (event) => this.sheet.handleStatusGroup(event)
         };
     }
 

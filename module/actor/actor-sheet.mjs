@@ -121,7 +121,15 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
 
     async getData() {
         const context = super.getData();
-        return this.dataContextBuilder.buildCompleteContext(context, { mode: this.sheetMode });
+        const built = this.dataContextBuilder.buildCompleteContext(context, { mode: this.sheetMode });
+
+        // Which status-bar group is open is a property of this window, not of
+        // the character: two people looking at the same sheet should not
+        // fight over a drawer, and it should not survive a reload.
+        for (const group of built.statusBar?.groups ?? []) {
+            group.open = group.id === this._openStatusGroup;
+        }
+        return built;
     }
 
     activateListeners(html) {
@@ -262,6 +270,22 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
         if (next === track.value) return;
 
         await item.update({ "system.track.enabled": true, "system.track.value": next });
+        this.render();
+    }
+
+    /**
+     * Open one status-bar group, or shut the one that is open.
+     *
+     * Only one at a time: the drawer sits under a bar that is pinned to the
+     * foot of the sheet, and two of them stacked would undo the fixed height
+     * the bar exists to keep.
+     */
+    handleStatusGroup(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const group = event.currentTarget.dataset.group;
+        this._openStatusGroup = this._openStatusGroup === group ? null : group;
         this.render();
     }
 
