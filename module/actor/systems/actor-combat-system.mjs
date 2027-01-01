@@ -46,6 +46,14 @@ class DefenseCalculator {
         const dexBonus = this.calculateDexterityBonus();
         const specialBonuses = this.getSpecialDefenseBonuses();
 
+        // A wound that costs you defence costs you defence. Stored and
+        // printed for a long time without ever being subtracted, so the
+        // status bar read "Defence -1" beside a button that had not moved.
+        //
+        // Safe here because defence is calculated after the bonus system
+        // has run, which is what fills in wounds.effects.
+        const wound = Math.max(0, Number(this.system.wounds?.effects?.defensePenalty) || 0);
+
         return {
             armor: armorData.armor,
             shield: armorData.shield,
@@ -57,13 +65,15 @@ class DefenseCalculator {
             // and the FIRST equipped shield count, and breakage reduces what
             // each is worth. A tooltip that added up every worn piece at its
             // printed bonus would disagree with the button above it.
-            sources: armorData.sources.concat(
-                dexBonus > 0 ? [{ label: "Dexterity", value: dexBonus }] : []),
+            sources: armorData.sources
+                .concat(dexBonus > 0 ? [{ label: "Dexterity", value: dexBonus }] : [])
+                .concat(wound ? [{ label: "Wounds", value: -wound }] : []),
             meleeBonus: specialBonuses.melee,
             rangedBonus: specialBonuses.ranged,
-            meleeTotal: armorData.total + dexBonus + specialBonuses.melee,
-            rangedTotal: armorData.total + dexBonus + specialBonuses.ranged,
-            total: armorData.total + dexBonus, // Backwards compatibility
+            meleeTotal: armorData.total + dexBonus + specialBonuses.melee - wound,
+            rangedTotal: armorData.total + dexBonus + specialBonuses.ranged - wound,
+            total: armorData.total + dexBonus - wound, // Backwards compatibility
+            woundPenalty: wound,
             armorEncumbrance: armorData.encumbrance
         };
     }

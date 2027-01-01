@@ -80,6 +80,38 @@ export class ActorBonusSystem {
             defensePenalty: penalties.defensePenalty,
             reactionPenalty: penalties.reactionPenalty
         };
+
+        this.applyAttackPenalty(penalties.attackPenalty);
+    }
+
+    /**
+     * A wound that costs you attacks costs you attacks.
+     *
+     * This was computed, stored and printed on the sheet for a long time
+     * without ever being subtracted from anything: the status bar said
+     * "Attack -1" while the FIREARM button went on reading its undamaged
+     * number, and a player reasonably believed the penalty was in it.
+     *
+     * It lands on combat.attack.bonus rather than on the tile, because the
+     * tile is not the only reader: systems/contest resolves against
+     * attack.value + attack.bonus, and so does roll-requests. One
+     * subtraction here and every one of them agrees.
+     *
+     * The breakdown gets a line too, so the tooltip shows the penalty
+     * instead of the button quietly being lower than its parts explain.
+     */
+    applyAttackPenalty(penalty) {
+        const cost = Math.max(0, Number(penalty) || 0);
+        if (!cost) return;
+
+        const attack = this.actor.system.combat?.attack;
+        if (!attack) return;
+
+        attack.bonus = (attack.bonus || 0) - cost;
+        attack.bonusBreakdown = [
+            ...(attack.bonusBreakdown ?? []),
+            { source: "Wounds", value: -cost, type: "wound" }
+        ];
     }
 
     /**
