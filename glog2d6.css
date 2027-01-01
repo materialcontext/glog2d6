@@ -2809,3 +2809,112 @@
 .glog-condition.is-cursed .glog-condition-name {
     color: rgba(62, 36, 98, 0.95);
 }
+
+/* ==========================================================================
+   NPC statblock -- a creature the GM runs, read at a glance
+   ========================================================================== */
+
+.glog-npc-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.glog-npc-header {
+    align-items: flex-start;
+}
+
+.glog-npc-portrait {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.glog-npc-name {
+    font-size: 1.1em;
+}
+
+.glog-npc-block {
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 2px;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.glog-npc-label {
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.glog-npc-field,
+.glog-npc-stat,
+.glog-npc-attr {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* The four numbers a contest needs, on one line. */
+.glog-npc-stats {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 6px;
+}
+
+.glog-npc-attrs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+}
+
+.glog-npc-attr .glog-npc-label {
+    text-align: center;
+}
+
+/* What a morale score means, so 7 is a choice rather than a default. */
+.glog-npc-guide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 8px;
+}
+
+.glog-npc-guide-row {
+    white-space: nowrap;
+}
+
+.glog-npc-spells {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.glog-npc-spell {
+    padding: 2px 4px;
+    border-radius: 2px;
+    gap: 6px;
+}
+
+.glog-npc-spell:nth-child(odd) {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.glog-npc-notes {
+    min-height: 90px;
+    resize: vertical;
+    font-size: var(--fs-small);
+}

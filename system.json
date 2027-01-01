@@ -28,7 +28,7 @@
     "documentTypes": {
         "Actor": {
             "character": {},
-            "hireling": {}
+            "npc": {}
         },
         "Item": {
             "weapon": {},

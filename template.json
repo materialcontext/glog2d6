@@ -2,7 +2,7 @@
     "Actor": {
         "types": [
             "character",
-            "hireling"
+            "npc"
         ],
         "templates": {
             "base": {
@@ -190,28 +190,19 @@
                 "interrupted": false
             }
         },
-        "hireling": {
+        "npc": {
             "templates": [
                 "base"
             ],
             "details": {
-                "type": "henchman",
-                "dailyWage": 1,
-                "loyalty": 4,
-                "employer": ""
+                "hd": 1,
+                "size": "medium",
+                "school": "",
+                "audience": "",
+                "notes": ""
             },
-            "combat": {
-                "attack": {
-                    "value": 0,
-                    "bonus": 1
-                }
-            },
-            "inventory": {
-                "slots": {
-                    "max": 8,
-                    "used": 0
-                }
-            }
+            "magicDiceMax": 0,
+            "magicDiceCurrent": 0
         }
     },
     "Item": {

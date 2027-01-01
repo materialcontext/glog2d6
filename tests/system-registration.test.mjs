@@ -94,7 +94,7 @@ describe("sheet registration timing", () => {
 describe("the portrait modules hook onto", () => {
     const actorTemplates = [
         "templates/actor/parts/band.hbs",
-        "templates/actor/actor-hireling-sheet.hbs"
+        "templates/actor/actor-npc-sheet.hbs"
     ];
 
     it.each(actorTemplates)("%s marks the portrait with data-edit=\"img\"", file => {
