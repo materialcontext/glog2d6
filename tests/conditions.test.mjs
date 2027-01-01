@@ -10,22 +10,25 @@ import {
     MENTAL,
     PHYSICAL,
     axisOf,
+    blocksCasting,
     blocksRoll,
     conditionFor,
     conditionKeys,
     conditionSummary,
     conditionsFrom,
+    doubleWoundEffects,
+    doublesFace,
+    doublesWounds,
     effectiveValue,
     isUnreliable,
     keepsAgency,
     newlyAcquired,
     readDoubles,
-    severityBonus,
+    unintendedPrompt,
     worseOf
 } from "../module/systems/conditions.mjs";
 import { attributeForRoll } from "../module/systems/roll-requests.mjs";
-import { woundSeverity } from "../module/systems/wounds.mjs";
-import { severityFor } from "../module/systems/wound-table.mjs";
+import { woundItemData } from "../module/systems/wounds.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const read = file => readFileSync(resolve(ROOT, file), "utf8");
@@ -137,6 +140,20 @@ describe("losing the capacity: Withered and Vacant", () => {
         expect(stopped.reason).toContain("No physical action");
     });
 
+    it("lets a Withered character still cast", () => {
+        // A ruined body is not a ruined wizard.
+        expect(blocksCasting(["withered"]).blocked).toBe(false);
+        expect(blocksRoll(["withered"], "str", { casting: true }).blocked).toBe(false);
+        // But the body is still stopped for everything that is not a spell.
+        expect(blocksRoll(["withered"], "str").blocked).toBe(true);
+    });
+
+    it("still stops Vacant from casting", () => {
+        // Nobody in there to cast it.
+        expect(blocksCasting(["vacant"]).blocked).toBe(true);
+        expect(blocksCasting(["vacant"]).by.name).toBe("Vacant");
+    });
+
     it("takes the player's agency only for Vacant", () => {
         expect(keepsAgency(["withered"])).toBe(true);
         expect(keepsAgency(["vacant"])).toBe(false);
@@ -172,77 +189,163 @@ describe("losing the control: Trembling and Insane", () => {
         expect(blocksRoll(["trembling"], "dex").blocked).toBe(false);
         expect(blocksRoll(["insane"], "wis").blocked).toBe(false);
     });
+
+    it("asks the GM for a different result, not a worse one", () => {
+        // The hand goes somewhere else; the reasoning arrives somewhere else.
+        expect(unintendedPrompt(CONDITIONS.dex)).toContain("not what they intended");
+        expect(unintendedPrompt(CONDITIONS.wis)).toContain("not the one they were reasoning towards");
+    });
+
+    it("asks in the body's words or the mind's, as the condition requires", () => {
+        expect(unintendedPrompt(CONDITIONS.dex)).toContain("body");
+        expect(unintendedPrompt(CONDITIONS.wis)).toContain("believe");
+        expect(unintendedPrompt(undefined)).toContain("body");
+    });
+
+    it("says so in the effect text, so the card carries the rider", () => {
+        expect(CONDITIONS.dex.effect).toContain("On a failure the GM says");
+        expect(CONDITIONS.wis.effect).toContain("On a failure the GM says");
+    });
 });
 
 describe("Terminal", () => {
-    it("reads every wound one row further down", () => {
-        expect(severityBonus(["terminal"])).toBe(1);
-        expect(severityBonus([])).toBe(0);
-        expect(severityBonus(["doomed", "withered"])).toBe(0);
+    it("doubles the wound rather than moving down the table", () => {
+        // The GM picks or invents a trauma result from the situation far more
+        // often than they read one off an index, so moving the index changed
+        // nothing most nights.
+        expect(doublesWounds(["terminal"])).toBe(true);
+        expect(doublesWounds([])).toBe(false);
+        expect(doublesWounds(["doomed", "withered"])).toBe(false);
     });
 
-    it("actually moves the wound the table looks up", () => {
-        const healthy = woundSeverity(6, 4, 12, 0, 0);
-        const terminal = woundSeverity(6, 4, 12, 0, severityBonus(["terminal"]));
-        expect(terminal).toBe(healthy + 1);
+    it("doubles every number a wound carries", () => {
+        const doubled = doubleWoundEffects({
+            movementReduction: 5,
+            multipleWounds: 1,
+            reactionPenalty: 2,
+            sleepDisruption: 0.5
+        });
+        expect(doubled).toMatchObject({
+            movementReduction: 10, multipleWounds: 2, reactionPenalty: 4, sleepDisruption: 1
+        });
     });
 
-    it("stacks with wounds already carried", () => {
-        expect(woundSeverity(6, 4, 12, 2, 1)).toBe(woundSeverity(6, 4, 12, 0, 0) + 3);
+    it("doubles each stat a wound reduces", () => {
+        expect(doubleWoundEffects({ statReduction: { str: 2, dex: 1 } }).statReduction)
+            .toEqual({ str: 4, dex: 2 });
     });
 
-    it("still cannot run off the end of the table", () => {
-        expect(woundSeverity(12, 12, 12, 5, 1)).toBe(12);
+    it("doubles the reroll dice, not the die", () => {
+        expect(doubleWoundEffects({ hpReroll: "1d6" }).hpReroll).toBe("2d6");
+        expect(doubleWoundEffects({ hpReroll: "d8" }).hpReroll).toBe("2d8");
+        expect(doubleWoundEffects({ hpReroll: "3d6" }).hpReroll).toBe("6d6");
     });
 
-    it("pushes a table that owns its own roll too", () => {
-        const table = { formula: "1d12 + @excess" };
-        const plain = severityFor(table, { total: 8, damage: 4, entryCount: 12, carried: 0 });
-        const dying = severityFor(table, { total: 8, damage: 4, entryCount: 12, carried: 0, conditionBonus: 1 });
-        expect(dying).toBe(plain + 1);
+    it("leaves what cannot be doubled alone", () => {
+        const doubled = doubleWoundEffects({
+            noHealing: true,
+            deathOnFailure: true,
+            specialRemoval: "revenge",
+            hpReroll: "not a formula"
+        });
+        expect(doubled).toMatchObject({
+            noHealing: true, deathOnFailure: true, specialRemoval: "revenge", hpReroll: "not a formula"
+        });
     });
 
-    it("leaves an unconditioned lookup exactly as it was", () => {
-        const table = { formula: "" };
-        expect(severityFor(table, { total: 6, damage: 4, entryCount: 12, carried: 1 }))
-            .toBe(severityFor(table, { total: 6, damage: 4, entryCount: 12, carried: 1, conditionBonus: 0 }));
+    it("flags itself, so a GM-devised result gets doubled too", () => {
+        // This is the half the code cannot do: the card has to say so.
+        expect(doubleWoundEffects({}).doubled).toBe(true);
+        expect(doubleWoundEffects({ movementReduction: 1 }).doubled).toBe(true);
+    });
+
+    it("changes nothing it was not given", () => {
+        expect(doubleWoundEffects()).toEqual({ doubled: true });
+    });
+
+    it("bakes the doubling into the wound when it is taken", () => {
+        const wound = { name: "Hobbled", effects: { movementReduction: 5, noHealing: true } };
+        expect(woundItemData(wound).system.effects).toMatchObject({ movementReduction: 5 });
+        expect(woundItemData(wound).system.effects.doubled).toBeUndefined();
+
+        const dying = woundItemData(wound, { doubled: true }).system.effects;
+        expect(dying).toMatchObject({ movementReduction: 10, noHealing: true, doubled: true });
+    });
+
+    it("says what it does in its own words", () => {
+        expect(CONDITIONS.con.effect).toContain("effects are doubled");
     });
 });
 
 describe("Doomed", () => {
-    it("reads any pair as snake eyes", () => {
-        expect(readDoubles(["doomed"], { doubleSixes: true })).toMatchObject({
-            doubleSixes: false, snakeEyes: true, cursed: true
-        });
-        expect(readDoubles(["doomed"], { snakeEyes: true })).toMatchObject({
-            doubleSixes: false, snakeEyes: true, cursed: true
+    it("reads a pair off the dice, whatever the roll thought of it", () => {
+        expect(doublesFace([3, 3])).toBe(3);
+        expect(doublesFace([6, 6])).toBe(6);
+        expect(doublesFace([3, 4])).toBeNull();
+        expect(doublesFace([5])).toBeNull();
+        expect(doublesFace([])).toBeNull();
+    });
+
+    it("turns every pair but sixes against them", () => {
+        for (const face of [1, 2, 3, 4, 5]) {
+            const read = readDoubles(["doomed"], { face });
+            expect(read, `face ${face}`).toMatchObject({ doubleSixes: false, snakeEyes: true, cursed: true });
+        }
+    });
+
+    it("leaves double sixes alone -- fate is not the dice being rigged", () => {
+        expect(readDoubles(["doomed"], { doubleSixes: true, face: 6 })).toMatchObject({
+            doubleSixes: true, snakeEyes: false, cursed: false
         });
     });
 
-    it("invents no doubles where none were rolled", () => {
-        expect(readDoubles(["doomed"], {})).toMatchObject({
-            doubleSixes: false, snakeEyes: false, cursed: false
+    it("owes the table a catastrophic coincidence when it turns", () => {
+        expect(readDoubles(["doomed"], { face: 4 }).prompt).toContain("catastrophic coincidence");
+        expect(readDoubles(["doomed"], { doubleSixes: true, face: 6 }).prompt).toBe("");
+    });
+
+    it("reads nothing into a roll that was not a pair", () => {
+        // Number(null) is 0 and passes Number.isFinite, so a missing face used
+        // to read as a pair of zeroes and curse every ordinary roll.
+        for (const face of [null, undefined, ""]) {
+            expect(readDoubles(["doomed"], { face }), String(face)).toMatchObject({
+                doubleSixes: false, snakeEyes: false, cursed: false
+            });
+        }
+        expect(readDoubles(["doomed"], {}).cursed).toBe(false);
+    });
+
+    it("falls back to the flags when no face was handed over", () => {
+        // Snake eyes are a pair of ones, and still bad.
+        expect(readDoubles(["doomed"], { snakeEyes: true })).toMatchObject({ snakeEyes: true, cursed: true });
+        expect(readDoubles(["doomed"], { doubleSixes: true })).toMatchObject({
+            doubleSixes: true, cursed: false
         });
     });
 
     it("leaves everyone else's doubles as they fell", () => {
-        expect(readDoubles([], { doubleSixes: true })).toMatchObject({
+        expect(readDoubles([], { doubleSixes: true, face: 6 })).toMatchObject({
             doubleSixes: true, snakeEyes: false, cursed: false
         });
-        expect(readDoubles(["withered", "terminal"], { doubleSixes: true }).doubleSixes).toBe(true);
+        expect(readDoubles(["withered", "terminal"], { face: 3 }).cursed).toBe(false);
+    });
+
+    it("says what it does in its own words", () => {
+        expect(CONDITIONS.cha.effect).toContain("except double sixes");
+        expect(CONDITIONS.cha.effect).toContain("catastrophic coincidence");
     });
 });
 
 describe("the summary a sheet reads", () => {
     it("says nothing is wrong when nothing is", () => {
         expect(conditionSummary(spent())).toMatchObject({
-            keys: [], any: false, agency: true, severityBonus: 0
+            keys: [], any: false, agency: true, doublesWounds: false
         });
     });
 
     it("gathers every consequence in one object", () => {
         const summary = conditionSummary(spent("con", "int"));
-        expect(summary).toMatchObject({ any: true, agency: false, severityBonus: 1 });
+        expect(summary).toMatchObject({ any: true, agency: false, doublesWounds: true });
         expect(summary.keys).toEqual(["terminal", "vacant"]);
         expect(summary.conditions.map(c => c.name)).toEqual(["Terminal", "Vacant"]);
     });
@@ -307,9 +410,29 @@ describe("the wiring", () => {
         expect(source).toContain("readDoubles(conditions,");
     });
 
-    it("reads Terminal into the wound roll", () => {
+    it("doubles a Terminal character's wound as it is created", () => {
         expect(read("module/actor/systems/actor-trauma-system.mjs"))
-            .toContain("conditionBonus: severityBonus(");
+            .toContain("woundItemData(wound, { doubled })");
+    });
+
+    it("leaves the severity lookup out of it", () => {
+        // Terminal acts on what the wound does, not on which wound it is.
+        expect(read("module/systems/wound-table.mjs")).not.toContain("conditionBonus");
+        expect(read("module/systems/wounds.mjs")).not.toContain("conditionBonus");
+    });
+
+    it("lets a Withered caster through the spell path", () => {
+        expect(read("module/actor/systems/actor-spell-system.mjs")).toContain("blocksCasting(");
+    });
+
+    it("hands the dice face to Doomed", () => {
+        expect(read("module/systems/gm-roll-system.mjs")).toContain("face: doublesFace(diceOf(standing))");
+    });
+
+    it("prints both prompts the GM owes the table", () => {
+        const source = read("module/systems/gm-roll-system.mjs");
+        expect(source).toContain("unintendedPrompt(by)");
+        expect(source).toContain("result.cursedPrompt");
     });
 
     it("puts them on the sheet, and registers the tracker", () => {

@@ -13,7 +13,7 @@
  * click now travels to the GM, who holds it.
  */
 
-import { blocksRoll, isUnreliable, readDoubles } from "./conditions.mjs";
+import { blocksRoll, doublesFace, isUnreliable, readDoubles, unintendedPrompt } from "./conditions.mjs";
 import {
     FULFILMENT,
     ROLL_TYPES as REQUEST_TYPES,
@@ -81,10 +81,16 @@ function conditionNote(result) {
     if (result.unreliable) {
         notes.push(`${result.condition}: rolled twice, ${result.discarded} discarded.`);
     }
-    if (result.cursed) notes.push("Doomed: the pair reads as snake eyes.");
+    if (result.unintended) notes.push(result.unintended);
+    if (result.cursedPrompt) notes.push(result.cursedPrompt);
     return notes.length
         ? `<div class="text-small text-muted">${notes.join(" ")}</div>`
         : "";
+}
+
+/** The faces a 2d6 actually came up on, whatever the roll chose to analyse. */
+function diceOf(roll) {
+    return (roll?.terms?.[0]?.results ?? []).map(r => r?.result);
 }
 
 /** A plain result line: who rolled, what they got, whether it was enough. */
@@ -342,10 +348,15 @@ export class GMRollSystem {
             if (Number(shadow.total) < Number(rollObj.total)) standing = shadow;
         }
 
+        // Doomed needs the face, not the flag: 3-3 is a pair the roll itself
+        // does not think is special, and for them it is.
         const doubles = readDoubles(conditions, {
             doubleSixes: Boolean(standing.isCriticalHit),
-            snakeEyes: Boolean(standing.isCriticalFailure)
+            snakeEyes: Boolean(standing.isCriticalFailure),
+            face: doublesFace(diceOf(standing))
         });
+
+        const success = succeeded(option.type, standing.total, request.params);
 
         return {
             actorId: actor.id,
@@ -356,10 +367,18 @@ export class GMRollSystem {
             doubleSixes: doubles.doubleSixes,
             snakeEyes: doubles.snakeEyes,
             cursed: doubles.cursed,
+            cursedPrompt: doubles.prompt,
             ...(unreliable
-                ? { unreliable: true, condition: by.name, discarded: shadow === standing ? rollObj.total : shadow.total }
+                ? {
+                    unreliable: true,
+                    condition: by.name,
+                    discarded: shadow === standing ? rollObj.total : shadow.total,
+                    // A failed unreliable roll is a different thing happening,
+                    // not the intended thing failing. Only the GM can say what.
+                    unintended: success === false ? unintendedPrompt(by) : ""
+                }
                 : {}),
-            success: succeeded(option.type, standing.total, request.params),
+            success,
             roll: standing
         };
     }

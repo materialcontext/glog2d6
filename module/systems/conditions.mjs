@@ -7,8 +7,8 @@
  *
  *   incapable  STR, INT   the capacity is gone; they cannot act on that axis
  *   unreliable DEX, WIS   the control is gone; they act, but cannot be trusted to
- *   fragile    CON        the body has no margin left; every wound reads worse
- *   cursed     CHA        fate has turned; their doubles go against them
+ *   fragile    CON        the body has no margin left; every wound lands doubled
+ *   cursed     CHA        fate has turned; every pair but sixes goes against them
  *
  * STR and INT are the same failure on two axes, and so are DEX and WIS, which
  * is why they are described in the same words. Body and mind break alike.
@@ -57,7 +57,7 @@ export const CONDITIONS = Object.freeze({
         axis: "physical",
         kind: CONDITION_KINDS.INCAPABLE,
         description: "The character has lost all bodily strength and can no longer move or take any physical actions.",
-        effect: "No physical action, and no movement. They can still think, watch and speak."
+        effect: "No physical action, and no movement. They can still think, watch, speak and cast."
     }),
     dex: Object.freeze({
         key: "trembling",
@@ -66,7 +66,7 @@ export const CONDITIONS = Object.freeze({
         axis: "physical",
         kind: CONDITION_KINDS.UNRELIABLE,
         description: "The character's bodily control is severely compromised and can no longer rely on their movement or physical actions.",
-        effect: "Physical rolls are made twice and the worse result stands."
+        effect: "Physical rolls are made twice and the worse result stands. On a failure the GM says what happened instead -- not the thing they meant to do."
     }),
     con: Object.freeze({
         key: "terminal",
@@ -75,7 +75,7 @@ export const CONDITIONS = Object.freeze({
         axis: "physical",
         kind: CONDITION_KINDS.FRAGILE,
         description: "The character is constantly dying. Every wound is worse than it would be.",
-        effect: "Every wound is read one row further down the table."
+        effect: "Whatever wound they take, its effects are doubled."
     }),
     int: Object.freeze({
         key: "vacant",
@@ -93,7 +93,7 @@ export const CONDITIONS = Object.freeze({
         axis: "mental",
         kind: CONDITION_KINDS.UNRELIABLE,
         description: "The character's mental control is severely compromised and they can no longer rely on their own logic or thoughts.",
-        effect: "Mental rolls are made twice and the worse result stands."
+        effect: "Mental rolls are made twice and the worse result stands. On a failure the GM says what they concluded instead -- not the thing they were reasoning towards."
     }),
     cha: Object.freeze({
         key: "doomed",
@@ -102,7 +102,7 @@ export const CONDITIONS = Object.freeze({
         axis: "mental",
         kind: CONDITION_KINDS.CURSED,
         description: "The character has been cursed by fate. Things that can go wrong, usually do.",
-        effect: "Any doubles they roll are read as snake eyes. Nothing they roll comes up sixes."
+        effect: "Every pair they roll goes against them except double sixes, and the GM adds a catastrophic coincidence to the failure."
     })
 });
 
@@ -113,9 +113,6 @@ export const CONDITION_LIST = Object.freeze(Object.values(CONDITIONS));
 export const CONDITIONS_BY_KEY = Object.freeze(
     Object.fromEntries(CONDITION_LIST.map(condition => [condition.key, condition]))
 );
-
-/** How far down the wound table Terminal pushes a result. */
-export const TERMINAL_SEVERITY = 1;
 
 /**
  * The condition an attribute inflicts when it bottoms out.
@@ -202,18 +199,39 @@ function resolve(conditions = []) {
  * leaves the other alone: a Withered character can still talk their way out,
  * and a Vacant one can still be pointed at a door and told to push.
  *
+ * Casting is the exception to Withered. A spell is not a physical action, so
+ * most of them still work with no strength at all -- which is the difference
+ * between a ruined body and a ruined wizard. Pass `casting: true` for a cast.
+ * The GM overrides it for a spell that genuinely demands the body; Vacant
+ * still stops casting outright, because there is nobody in there to cast.
+ *
  * @param {object[]|string[]} conditions
  * @param {string} attribute
+ * @param {{casting?: boolean}} [context]
  * @returns {{blocked: boolean, by: object|null, reason: string}}
  */
-export function blocksRoll(conditions, attribute) {
+export function blocksRoll(conditions, attribute, { casting = false } = {}) {
     const axis = axisOf(attribute);
-    const blocker = resolve(conditions).find(
-        condition => condition.kind === CONDITION_KINDS.INCAPABLE && condition.axis === axis
-    );
+    const blocker = resolve(conditions).find(condition => {
+        if (condition.kind !== CONDITION_KINDS.INCAPABLE) return false;
+        if (casting && condition.key === CONDITIONS.str.key) return false;
+        return condition.axis === axis || (casting && condition.key === CONDITIONS.int.key);
+    });
     return blocker
         ? { blocked: true, by: blocker, reason: blocker.effect }
         : { blocked: false, by: null, reason: "" };
+}
+
+/**
+ * Whether a Withered character may cast this spell after all.
+ *
+ * Convenience for the cast path, which has no attribute to ask about.
+ *
+ * @param {object[]|string[]} conditions
+ * @returns {{blocked: boolean, by: object|null, reason: string}}
+ */
+export function blocksCasting(conditions) {
+    return blocksRoll(conditions, "str", { casting: true });
 }
 
 /**
@@ -245,36 +263,117 @@ export function worseOf(totals = []) {
 }
 
 /**
+ * What the GM is asked for when an unreliable roll fails.
+ *
+ * Trembling and Insane do not merely make a character worse at things. The
+ * hand goes somewhere else, the reasoning arrives somewhere else: on a failure
+ * the result is a different thing happening, not the intended thing failing to
+ * happen. That is a sentence only the GM can write, so the system asks for it
+ * rather than rolling for it.
+ *
+ * @param {object} by  The condition that made the roll unreliable.
+ * @returns {string}
+ */
+export function unintendedPrompt(by) {
+    if (by?.axis === "mental") {
+        return "They reached a conclusion. It is not the one they were reasoning towards -- say what they now believe.";
+    }
+    return "Their body did something. It is not what they intended -- say what it did instead.";
+}
+
+/**
+ * Which face a pair came up on, or null if the dice were not a pair.
+ *
+ * @param {number[]} dice
+ * @returns {number|null}
+ */
+export function doublesFace(dice = []) {
+    const faces = dice.map(Number).filter(Number.isFinite);
+    if (faces.length !== 2 || faces[0] !== faces[1]) return null;
+    return faces[0];
+}
+
+/**
  * How a Doomed character's doubles are read.
  *
- * Things that can go wrong usually do, so the dice stop being able to save
- * them: sixes no longer mean what they mean for anyone else, and every pair
- * that comes up is the bad pair.
+ * Things that can go wrong usually do -- but fate is not the same as the dice
+ * being rigged. Double sixes still save them; every *other* pair goes against
+ * them, so a Doomed character rolling 3-3 takes the snake-eyes reading they
+ * would not otherwise have taken. When it turns, the GM owes the table a
+ * catastrophic coincidence: the failure does not merely fail, it collides with
+ * something else that was already going wrong.
  *
  * @param {object[]|string[]} conditions
- * @param {{doubleSixes?: boolean, snakeEyes?: boolean}} doubles
- * @returns {{doubleSixes: boolean, snakeEyes: boolean, cursed: boolean}}
+ * @param {{doubleSixes?: boolean, snakeEyes?: boolean, face?: number|null}} doubles
+ * @returns {{doubleSixes: boolean, snakeEyes: boolean, cursed: boolean, prompt: string}}
  */
-export function readDoubles(conditions, { doubleSixes = false, snakeEyes = false } = {}) {
+export function readDoubles(conditions, { doubleSixes = false, snakeEyes = false, face = null } = {}) {
     const doomed = resolve(conditions).some(condition => condition.kind === CONDITION_KINDS.CURSED);
-    if (!doomed) return { doubleSixes, snakeEyes, cursed: false };
+    // `Number(null)` is 0 and passes Number.isFinite, so a missing face has to
+    // be tested for as a missing face rather than coerced.
+    const given = face === null || face === undefined || face === "" ? null : Number(face);
+    const pair = Number.isFinite(given) ? given : (doubleSixes ? 6 : snakeEyes ? 1 : null);
+
+    // Sixes are still sixes, and a roll that is not a pair is nobody's omen.
+    if (!doomed || pair === null || pair === 6) {
+        return { doubleSixes, snakeEyes, cursed: false, prompt: "" };
+    }
+
     return {
         doubleSixes: false,
-        snakeEyes: Boolean(snakeEyes || doubleSixes),
-        cursed: Boolean(snakeEyes || doubleSixes)
+        snakeEyes: true,
+        cursed: true,
+        prompt: "Doomed: add a catastrophic coincidence. Something else that was already going wrong arrives now."
     };
 }
 
 /**
- * How much further down the wound table a condition pushes a result.
+ * Whether this character's wounds land doubled.
  *
  * @param {object[]|string[]} conditions
- * @returns {number}
+ * @returns {boolean}
  */
-export function severityBonus(conditions) {
-    return resolve(conditions).some(condition => condition.kind === CONDITION_KINDS.FRAGILE)
-        ? TERMINAL_SEVERITY
-        : 0;
+export function doublesWounds(conditions) {
+    return resolve(conditions).some(condition => condition.kind === CONDITION_KINDS.FRAGILE);
+}
+
+/**
+ * Double a wound's effects.
+ *
+ * Terminal used to push the lookup a row further down the table, which was
+ * wrong for the way the table is actually run: a GM picks or invents a trauma
+ * result from the situation far more often than they read one off an index, so
+ * moving the index changed nothing most nights. Doubling what the wound *does*
+ * applies to a result however it was arrived at.
+ *
+ * Numbers double. Booleans cannot, and a flag that is already true is already
+ * as bad as it gets. `hpReroll` doubles its dice count, which is the same
+ * thought written in dice. Strings the GM wrote are left alone and reported:
+ * `doubled` tells the card to say so, which is what makes a GM-devised result
+ * double too.
+ *
+ * @param {object} effects
+ * @returns {object}
+ */
+export function doubleWoundEffects(effects = {}) {
+    const doubled = { ...effects, doubled: true };
+
+    for (const key of ["movementReduction", "multipleWounds", "reactionPenalty", "sleepDisruption"]) {
+        if (Number.isFinite(Number(effects?.[key]))) doubled[key] = Number(effects[key]) * 2;
+    }
+
+    if (effects?.statReduction && typeof effects.statReduction === "object") {
+        doubled.statReduction = Object.fromEntries(
+            Object.entries(effects.statReduction).map(([stat, value]) => [stat, (Number(value) || 0) * 2])
+        );
+    }
+
+    // "1d6" becomes "2d6": twice the reroll, not twice the die.
+    const reroll = String(effects?.hpReroll ?? "");
+    const match = reroll.match(/^(\d*)d(\d+)$/);
+    if (match) doubled.hpReroll = `${(Number(match[1]) || 1) * 2}d${match[2]}`;
+
+    return doubled;
 }
 
 /**
@@ -295,7 +394,7 @@ export function keepsAgency(conditions) {
  *
  * @param {object} attributes
  * @returns {{conditions: object[], keys: string[], any: boolean, agency: boolean,
- *            severityBonus: number}}
+ *            doublesWounds: boolean}}
  */
 export function conditionSummary(attributes = {}) {
     const conditions = conditionsFrom(attributes);
@@ -304,6 +403,6 @@ export function conditionSummary(attributes = {}) {
         keys: conditions.map(condition => condition.key),
         any: conditions.length > 0,
         agency: keepsAgency(conditions),
-        severityBonus: severityBonus(conditions)
+        doublesWounds: doublesWounds(conditions)
     };
 }
