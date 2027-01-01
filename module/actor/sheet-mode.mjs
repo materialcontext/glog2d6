@@ -22,15 +22,17 @@ export const DEFAULT_SHEET_MODE = SHEET_MODES.FULL;
  * where the rest of the 216 goes. Changing the height without changing the
  * stylesheet's row heights is how the palette starts overflowing.
  *
- * The width is set by the window header rather than by the content, which
- * needs far less. The frame carries the actor name, core's Prototype Token and
- * Close controls -- both of which render their labels as text -- and our own
- * Edit and mode-toggle buttons. That is roughly 290px of controls before the
- * name gets a pixel, and at 290 the close button fell off the end entirely.
+ * Compact's width is set by the window header rather than by the content,
+ * which needs far less. The frame carries the actor name, core's Prototype
+ * Token and Close controls -- both of which render their labels as text -- and
+ * our own Edit and mode-toggle buttons. That is roughly 290px of controls
+ * before the name gets a pixel, and at 290 the close button fell off the end
+ * entirely. Full's width is past caring about the header and is set by the
+ * content: the panels, the tracks and the readouts beside them.
  */
 export const SHEET_MODE_SIZES = Object.freeze({
     [SHEET_MODES.COMPACT]: Object.freeze({ width: 420, height: 216 }),
-    [SHEET_MODES.FULL]: Object.freeze({ width: 900, height: 850 })
+    [SHEET_MODES.FULL]: Object.freeze({ width: 1020, height: 860 })
 });
 
 /**
