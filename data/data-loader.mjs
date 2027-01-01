@@ -84,6 +84,22 @@ async function loadSystemData() {
         glog.CAROUSING = [];
     }
 
+    // Load the mishap and doom tables: what the Ether charges for a spell
+    try {
+        const mishapResponse = await fetch('systems/glog2d6/data/mishaps.json');
+        if (mishapResponse.ok) {
+            const mishapData = await mishapResponse.json();
+            glog.MISHAPS = { schools: mishapData.schools };
+            console.log('glog2d6 | Loaded mishap tables for', glog.MISHAPS.schools.length, 'schools');
+        } else {
+            console.warn('glog2d6 | Could not load mishaps.json');
+            glog.MISHAPS = { schools: [] };
+        }
+    } catch (error) {
+        console.error('glog2d6 | Error loading mishaps.json:', error);
+        glog.MISHAPS = { schools: [] };
+    }
+
     // Load weapons
     try {
         const weaponsResponse = await fetch('systems/glog2d6/data/weapons.json');

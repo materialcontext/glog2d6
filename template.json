@@ -81,7 +81,8 @@
                 "class": "",
                 "classKey": "",
                 "level": 1,
-                "movement": 4
+                "movement": 4,
+                "school": ""
             },
             "combat": {
                 "attack": {
@@ -175,6 +176,18 @@
             "wealth": {
                 "silver": 0,
                 "hauled": 0
+            },
+            "dooms": {
+                "suffered": 0
+            },
+            "casting": {
+                "spellId": "",
+                "spellName": "",
+                "dice": 0,
+                "turns": 0,
+                "remaining": 0,
+                "startedOn": 0,
+                "interrupted": false
             }
         },
         "hireling": {

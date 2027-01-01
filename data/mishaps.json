@@ -1,0 +1,107 @@
+{
+    "_note": "Mishap and Doom tables, transcribed from Core Rules GLOG 2d6 v2.3.2. A mishap is rolled on 1d6 when a cast shows doubles; a doom is taken in order, not rolled, when a cast shows triples. Resource wording follows the house rule: [dice] is the count invested, MD is the resource itself, so 'Lose 1 casting die' reads 'Lose 1 MD' and Biomancer's 'Magic dice only return' reads 'MD only return'.",
+    "schools": [
+        {
+            "key": "orthodox",
+            "name": "Orthodox",
+            "escapes": [
+                "Eat the heart of a dragon.",
+                "Marry a high elf, as the traditional marriage ceremony involves a mingling of souls."
+            ],
+            "mishaps": [
+                { "roll": 1, "result": "Gain 1 Trauma." },
+                { "roll": 2, "result": "Take 1d6 damage." },
+                { "roll": 3, "result": "Random mutation 1d6 rounds, then make a save; permanent if you fail." },
+                { "roll": 4, "result": "Lose 1 MD." },
+                { "roll": 5, "result": "Agony 1d6 rounds." },
+                { "roll": 6, "result": "Cannot cast spells for 1d6 rounds." }
+            ],
+            "dooms": [
+                { "step": 1, "result": "You lose the ability to cast spells for 1 day." },
+                { "step": 2, "result": "You lose the ability to cast spells for 3 days." },
+                { "step": 3, "result": "You lose the ability to cast spells permanently." }
+            ]
+        },
+        {
+            "key": "illusionist",
+            "name": "Illusionist",
+            "escapes": [
+                "Journey into the mirror-realm and eat one of the eyes of the beholders found there.",
+                "Perform the Ritual of Prismax: a duel to the death against three of your mirror selves from alternate universes, fought in a neutral battlefield."
+            ],
+            "mishaps": [
+                { "roll": 1, "result": "Gain 1 Trauma." },
+                { "roll": 2, "result": "Take 1d6 damage." },
+                { "roll": 3, "result": "Random part of you becomes illusory 1d6 rounds, then make a Save; permanent if you fail." },
+                { "roll": 4, "result": "All sighted creatures are invisible to you for the rest of the day." },
+                { "roll": 5, "result": "Blind 1d6 rounds." },
+                { "roll": 6, "result": "Eruption of random illusions (dancing brooms, pink elephants) shoot out of your hands and fill the area. It's similar to being caught in a tornado of butterflies. Everyone must make a Wisdom check each round to do anything that depends on sight. Lasts 1d6 rounds." }
+            ],
+            "dooms": [
+                { "step": 1, "result": "A 10' square mirror appears and you are compelled to enter it (you have been summoned by a parallel universe). The mirror disappears after you enter it. You lose a random item, gain a random item of approximately equal value, and your HP is reduced to 0. You return the next morning, shivering." },
+                { "step": 2, "result": "You turn into an illusion for a day." },
+                { "step": 3, "result": "You turn into an illusion permanently." }
+            ]
+        },
+        {
+            "key": "necromancer",
+            "name": "Necromancer",
+            "escapes": [
+                "Eat the heart of a vampire lord.",
+                "Journey into hell and make a bargain with the Underpope or one of the Satans."
+            ],
+            "mishaps": [
+                { "roll": 1, "result": "Gain 1 Trauma." },
+                { "roll": 2, "result": "Take 1d6 damage." },
+                { "roll": 3, "result": "Random mutation 1d6 rounds, then Save; permanent if you fail." },
+                { "roll": 4, "result": "Fear 1d6 rounds against the target of the spell." },
+                { "roll": 5, "result": "1d6 nearby corpses raise as zombies and attack you (1d6 rounds)." },
+                { "roll": 6, "result": "You die. Make an Intelligence check every hour to find your way back from the lands of the dead. The first time you survive this mishap, you gain a contact in the afterlife (a demon, a psychopomp, or a death)." }
+            ],
+            "dooms": [
+                { "step": 1, "result": "You die and spend the next 1d6 days in the afterlife. You revive afterwards as long as your body is intact. Your body will rot after 2 days unless it is preserved in some way (the services of an embalmer, freezing, desiccation, pickling). These preservation methods will not affect your ability to revive — rot is the only thing that will prevent it. (Assume that all necromancers know of this incipient Doom and forewarn their companions.)" },
+                { "step": 2, "result": "You become undead, permanently." },
+                { "step": 3, "result": "All corpses in 20 miles rise as skeletons and attempt to kill you. Average is 3d20 skeletons. Highest level skeleton is HD 1d4+4, accompanied by 1d4 lieutenant undead of HD 1d4+1. These undead were sent by someone you pissed off (the Underpope, a Satan, a powerful psychopomp) and will follow you to the ends of the earth. Until you destroy them, they will pursue you, and they will be joined by those that they kill." }
+            ]
+        },
+        {
+            "key": "biomancer",
+            "name": "Biomancer",
+            "escapes": [],
+            "mishaps": [
+                { "roll": 1, "result": "MD only return to your pool on a 1 for 24 hours." },
+                { "roll": 2, "result": "Lose 1 permanent HP and 1d4 damage." },
+                { "roll": 3, "result": "Random biological mutation 1d6 rounds, then make a save; permanent if you fail." },
+                { "roll": 4, "result": "Screaming agony for 1d6 rounds." },
+                { "roll": 5, "result": "-1 permanently to a random stat." },
+                { "roll": 6, "result": "Take damage sufficient to drop you to 0 HP, and take a random biological mutation. If at 0 HP then proceed towards death, and if you survive take two random mutations." }
+            ],
+            "dooms": [
+                { "step": 1, "result": "Your appearance, race, and mutations randomize for one day." },
+                { "step": 2, "result": "Save at the start of each day. If you fail, gain a random mutation. Save again at the end of each day. If you fail the mutation becomes permanent." },
+                { "step": 3, "result": "You become a ravening, chaotic psychoplasm." }
+            ]
+        },
+        {
+            "key": "alloy",
+            "name": "Alloy Wizard",
+            "escapes": [
+                "Make a deal for protection with The Treasury of Hell.",
+                "Eat the heart of a gold dragon."
+            ],
+            "mishaps": [
+                { "roll": 1, "result": "MD only return to your pool on a 1-2 for 24 hrs." },
+                { "roll": 2, "result": "All metal you're wearing or carrying transforms as if by Pale Transmutation." },
+                { "roll": 3, "result": "Random limb turns to glass for 1d6 rounds, then Save. Permanent if you fail." },
+                { "roll": 4, "result": "Can only see metals for 1d6 rounds." },
+                { "roll": 5, "result": "Loud clanging noise for 1d6 rounds. Save or deafened for 1d6 minutes. Audible within 500'." },
+                { "roll": 6, "result": "Weigh 1,000lbs for 1d6 rounds. Movement is impossible." }
+            ],
+            "dooms": [
+                { "step": 1, "result": "All worn or carried gold turns to lead. You've been mistaken for someone else and The Treasury of Hell has seized these assets." },
+                { "step": 2, "result": "All gold within 100' turns to lead. Everything else transforms as if by Pale Transmutation, except it's tin instead of lead." },
+                { "step": 3, "result": "You transform into an iron statue of yourself. All mundane items are also transformed. Magical items get a Save. You can be de-petrified, but for a maximum of 1 hour every 24 hours." }
+            ]
+        }
+    ]
+}
