@@ -4,7 +4,7 @@
 <div class="glog-attributes">
     {{#each attributeTiles as |attr|}}
     <div class="glog-attr attribute-card{{#unless ../editMode}} clickable{{/unless}}{{#if attr.impaired}} is-impaired{{/if}}{{#if attr.improved}} is-improved{{/if}}"
-        data-attribute="{{attr.key}}" title="Test {{attr.label}} &mdash; 2d6 {{attr.display}}">
+        data-attribute="{{attr.key}}" title="{{attr.tip}}">
         <span class="glog-attr-label">{{attr.label}}</span>
         {{#if ../editMode}}
         <input name="system.attributes.{{attr.key}}.value" type="number" value="{{attr.value}}" min="2" max="12"

@@ -5,7 +5,7 @@
     {{#each combatTiles as |tile|}}
     <div class="glog-tile glog-tile-{{tile.kind}} combat-card{{#unless ../editMode}} clickable{{/unless}}"
         data-action="{{tile.action}}"{{#if tile.attackType}} data-attack-type="{{tile.attackType}}"{{/if}}
-        title="Roll {{tile.label}}">
+        title="{{tile.tip}}">
         <span class="glog-tile-label">{{tile.label}}</span>
         <span class="glog-tile-value">{{tile.value}}</span>
     </div>
