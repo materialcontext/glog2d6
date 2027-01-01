@@ -50,6 +50,15 @@ class DefenseCalculator {
             armor: armorData.armor,
             shield: armorData.shield,
             dexBonus: dexBonus,
+            // What went into the number, named, for the Defend tooltip.
+            //
+            // Reported here rather than reconstructed by the sheet, because
+            // the sheet would get it wrong: only the FIRST equipped armour
+            // and the FIRST equipped shield count, and breakage reduces what
+            // each is worth. A tooltip that added up every worn piece at its
+            // printed bonus would disagree with the button above it.
+            sources: armorData.sources.concat(
+                dexBonus > 0 ? [{ label: "Dexterity", value: dexBonus }] : []),
             meleeBonus: specialBonuses.melee,
             rangedBonus: specialBonuses.ranged,
             meleeTotal: armorData.total + dexBonus + specialBonuses.melee,
@@ -64,11 +73,21 @@ class DefenseCalculator {
         const shieldBonus = this.getEquippedShieldBonus();
         const armorEncumbrance = this.getArmorEncumbrance();
 
+        const worn = this.items.find(item => item.type === "armor" && item.system.equipped);
+        const held = this.items.find(item => item.type === "shield" && item.system.equipped);
+
+        // Named at the value they are actually contributing, which is not
+        // the value printed on the item once it has taken breakage.
+        const sources = [];
+        if (worn && armorBonus) sources.push({ label: worn.name || "Armour", value: armorBonus });
+        if (held && shieldBonus) sources.push({ label: held.name || "Shield", value: shieldBonus });
+
         return {
             armor: armorBonus,
             shield: shieldBonus,
             total: armorBonus + shieldBonus,
-            encumbrance: armorEncumbrance
+            encumbrance: armorEncumbrance,
+            sources
         };
     }
 

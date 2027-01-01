@@ -48,7 +48,12 @@ export function attackTiles(context = {}) {
             return [{
                 label: "Firearm",
                 value: signed(base + num(combat.firearm?.bonus)),
-                action: "attack"
+                action: "attack",
+                // Flagged rather than inferred from the label, so the
+                // tooltip adds the firearm-only bonuses to this tile and
+                // no other. Soldier grants +1 to all attacks and +1 more
+                // to firearms; only this tile is worth +2.
+                includesFirearm: true
             }];
         case "ranged":
             return [tile("Ranged")];

@@ -29,7 +29,7 @@ import { progress, readyToLevel } from '../systems/advancement.mjs';
 import { RESET_LABELS, canGain, canSpend, pips, tracksFor } from '../systems/tracks.mjs';
 import { statusBar } from '../systems/status-bar.mjs';
 import {
-    armourParts, featureParts, part, tooltip, woundPart
+    featureParts, mergeParts, part, tooltip, woundPart
 } from '../systems/breakdown.mjs';
 import { conditionSummary } from '../systems/conditions.mjs';
 
@@ -173,36 +173,45 @@ class ContextEnhancer {
             defense: system.defense,
             hasAcrobatTraining: this.context.hasAcrobatTraining
         });
-        // Every rollable number says where it came from. The parts were
-        // always computed -- the bonus calculator records the feature that
-        // granted each one -- and were simply never shown next to the
-        // button they change. See systems/breakdown.
+        // Every rollable number says where it came from.
+        //
+        // Assembled only from what the calculators report, never by
+        // subtracting the parts we can name from the total and labelling
+        // the remainder. That is what the first cut did, and equipping a
+        // rifle made the leftover grow, so the tooltip announced that an
+        // attribute had increased -- doubly wrong, because attack comes
+        // from class level and no attribute touches it.
         const effects = system.wounds?.effects ?? {};
-        const dex = num(system.attributes?.dex?.effectiveMod ?? system.attributes?.dex?.mod);
+        const level = num(system.details?.level) || 1;
 
         this.context.combatTiles = [
             ...this.context.attackTiles.map(tile => ({
                 ...tile,
                 kind: "attack",
-                tip: tooltip(`Roll ${tile.label}`, [
-                    part("Attribute", num(tile.value) - num(system.combat?.attack?.bonus)
-                        + num(effects.attackPenalty)),
+                tip: tooltip(`Roll ${tile.label}`, mergeParts([
+                    part(`Level ${level}`, num(system.combat?.attack?.value)),
                     ...featureParts(system.combat?.attack?.bonusBreakdown),
-                    woundPart("Wounds", effects.attackPenalty)
-                ])
+                    // Firearm-only grants, on the firearm tile alone.
+                    ...(tile.includesFirearm
+                        ? featureParts(system.combat?.firearm?.bonusBreakdown)
+                        : [])
+                ]))
             })),
             ...this.context.defenseTiles.map(tile => ({
                 ...tile,
                 kind: "defend",
                 // The armour bonus used to live in the "In effect" panel, a
-                // column away from the button that adds it. This is where it
-                // belongs.
-                tip: tooltip(`Roll ${tile.label}`, [
-                    part("Dexterity", Math.max(0, dex)),
-                    ...armourParts(items),
-                    part("Encumbrance", -num(system.inventory?.encumbrance)),
-                    woundPart("Wounds", effects.defensePenalty)
-                ])
+                // column away from the button that adds it. These are the
+                // calculator's own sources: the one equipped armour and the
+                // one equipped shield, at what they are worth after
+                // breakage, which is not what is printed on the item.
+                tip: tooltip(`Roll ${tile.label}`, mergeParts([
+                    ...(system.defense?.sources ?? []).map(src => part(src.label, src.value)),
+                    ...(tile.action === "defend-melee"
+                        ? [part("Acrobat Training", num(system.defense?.meleeBonus))] : []),
+                    ...(tile.action === "defend-ranged"
+                        ? [part("Acrobat Training", num(system.defense?.rangedBonus))] : [])
+                ]))
             }))
         ];
 
