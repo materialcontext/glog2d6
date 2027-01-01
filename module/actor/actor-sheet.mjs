@@ -18,6 +18,7 @@ import {
     modeTemplate,
     modeToggleIcon,
     modeToggleLabel,
+    hasModes,
     normalizeMode,
     otherMode
 } from './sheet-mode.mjs';
@@ -62,7 +63,7 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
      * player sees when they open the same document.
      */
     get sheetMode() {
-        if (this.actor.type !== "character") return SHEET_MODES.FULL;
+        if (!hasModes(this.actor.type)) return SHEET_MODES.FULL;
         return normalizeMode(game.user?.getFlag("glog2d6", modeFlagPath(this.actor.id)));
     }
 
@@ -71,19 +72,22 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
     }
 
     _applyModeOptions() {
-        if (this.actor.type !== "character") return;
+        if (!hasModes(this.actor.type)) return;
 
-        if (!this.options.classes.includes("glog-character")) {
-            this.options.classes = [...this.options.classes, "glog-character"];
+        // Each type wears its own window class, so the stylesheet can tell a
+        // statblock from a character without asking the document.
+        const wanted = this.actor.type === "npc" ? "glog-npc" : "glog-character";
+        if (!this.options.classes.includes(wanted)) {
+            this.options.classes = [...this.options.classes, wanted];
         }
 
-        const size = modeSize(this.sheetMode);
+        const size = modeSize(this.sheetMode, this.actor.type);
         this.options.width = size.width;
         this.options.height = size.height;
     }
 
     get template() {
-        if (this.actor.type === "character") return modeTemplate(this.sheetMode);
+        if (hasModes(this.actor.type)) return modeTemplate(this.sheetMode, this.actor.type);
         return `systems/glog2d6/templates/actor/actor-${this.actor.type}-sheet.hbs`;
     }
 
@@ -93,7 +97,7 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
      */
     _getHeaderButtons() {
         const buttons = super._getHeaderButtons();
-        if (this.actor.type !== "character" || !this.isEditable) return buttons;
+        if (!hasModes(this.actor.type) || !this.isEditable) return buttons;
 
         const mode = this.sheetMode;
         const extra = [{
@@ -103,7 +107,7 @@ export class GLOG2D6ActorSheet extends foundry.appv1.sheets.ActorSheet {
             onclick: event => this.handleModeToggle(event)
         }];
 
-        if (allowsEditMode(mode)) {
+        if (allowsEditMode(mode, this.actor.type)) {
             extra.unshift({
                 label: this.isEditModeActive ? "Done" : "Edit",
                 class: "glog-edit-toggle",

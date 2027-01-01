@@ -1,0 +1,66 @@
+<!-- templates/actor/actor-npc-compact.hbs -->
+{{!-- The same creature, small enough to keep four of them open at once.
+
+      A character's compact shape is a palette of things to click; a creature's
+      is the statblock itself, shrunk. The GM is still the one typing, so the
+      fields stay live -- what goes is everything that is not needed with a
+      sword already swinging: attributes, the wound table, the audience tags,
+      the school, notes. --}}
+<form class="{{cssClass}} glog-npc-compact" autocomplete="off">
+
+    <header class="glog-npc-compact-head flex flex-gap-6 flex-center">
+        <img src="{{actor.img}}" alt="{{actor.name}}" data-edit="img" data-action="editImage"
+            class="glog-npc-compact-portrait" title="{{actor.name}}" />
+        <input name="name" type="text" value="{{actor.name}}" placeholder="Creature"
+            class="input text-bold flex-1 min-w-0" />
+    </header>
+
+    {{!-- The four numbers a fight asks for. --}}
+    <div class="glog-npc-stats">
+        <label class="glog-npc-stat">
+            <span class="glog-npc-label">HP</span>
+            <span class="flex flex-gap-2 flex-center">
+                <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="input text-center" />
+                <span class="text-muted">/</span>
+                <input type="number" name="system.hp.max" value="{{system.hp.max}}" class="input text-center" />
+            </span>
+        </label>
+
+        <label class="glog-npc-stat">
+            <span class="glog-npc-label">Atk</span>
+            <input type="number" name="system.opposition.attack" value="{{system.opposition.attack}}"
+                class="input text-center" />
+        </label>
+
+        <label class="glog-npc-stat">
+            <span class="glog-npc-label">Def</span>
+            <input type="number" name="system.opposition.defense" value="{{system.opposition.defense}}"
+                class="input text-center" />
+        </label>
+
+        <label class="glog-npc-stat">
+            <span class="glog-npc-label">Mrl</span>
+            <input type="number" name="system.morale.value" value="{{system.morale.value}}"
+                class="input text-center" />
+        </label>
+    </div>
+
+    {{!-- Only where there is something to cast. In the full sheet the list is
+          always there, because a creature can be given spells before the dice
+          to cast them; here the room is better spent on the fight. --}}
+    {{#if spells.length}}
+    <ol class="glog-npc-list glog-npc-compact-spells">
+        {{#each spells as |spell|}}
+        <li class="glog-npc-row flex flex-between flex-center" data-item-id="{{spell.id}}">
+            <span class="flex-1 min-w-0">{{spell.name}}</span>
+            <span class="flex flex-gap-2">
+                <a class="clickable" data-action="cast-spell" data-dice="1" title="Cast with 1 MD">1</a>
+                <a class="clickable" data-action="cast-spell" data-dice="2" title="Cast with 2 MD">2</a>
+                <a class="clickable" data-action="cast-spell" data-dice="3" title="Cast with 3 MD">3</a>
+            </span>
+        </li>
+        {{/each}}
+    </ol>
+    {{/if}}
+
+</form>

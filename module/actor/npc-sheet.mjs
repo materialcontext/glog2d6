@@ -3,6 +3,7 @@ import { GLOG2D6ActorSheet } from "./actor-sheet.mjs";
 import { DataContextBuilder } from './data-context-builder.mjs';
 import { ItemManagementHandler } from './handlers/item-management-handler.mjs';
 import { DEFAULT_SCHOOL } from '../systems/mishaps.mjs';
+import { SHEET_MODES } from './sheet-mode.mjs';
 import { MORALE_GUIDE } from '../systems/morale.mjs';
 
 /**
@@ -27,16 +28,13 @@ import { MORALE_GUIDE } from '../systems/morale.mjs';
  */
 export class GLOG2D6NpcSheet extends GLOG2D6ActorSheet {
     static get defaultOptions() {
+        // No width or height here: a creature wears two shapes like a
+        // character does, and `_applyModeOptions` sets the size of whichever
+        // one is showing from NPC_MODE_SIZES.
         return foundry.utils.mergeObject(super.defaultOptions, {
             classes: ["glog2d6", "sheet", "actor", "glog-npc"],
-            width: 520,
-            height: 680,
             tabs: []
         });
-    }
-
-    get template() {
-        return "systems/glog2d6/templates/actor/actor-npc-sheet.hbs";
     }
 
     /** Only what a statblock needs: items for spells, and a context. */
@@ -58,13 +56,19 @@ export class GLOG2D6NpcSheet extends GLOG2D6ActorSheet {
         const result = this.dataContextBuilder._buildSafeContext(context);
 
         result.spells = this.actor.items.filter(i => i.type === "spell");
-        result.isCaster = Number(this.actor.system?.magicDiceMax) > 0;
+        // Features: a creature's abilities are the interesting half of it, and
+        // they are items like anyone else's.
+        result.features = this.actor.items.filter(i => i.type === "feature");
         result.school = this.actor.system?.details?.school || DEFAULT_SCHOOL;
+        result.mode = this.sheetMode;
+        result.isCompact = this.sheetMode === SHEET_MODES.COMPACT;
 
         // What the morale number means, so the GM is not guessing at 7.
         result.moraleGuide = MORALE_GUIDE;
 
-        // Always editable: there is no play mode for a creature the GM runs.
+        // Always editable, in both shapes: there is no play mode for a
+        // creature the GM runs, so compact is a smaller statblock rather than
+        // the palette a character's compact shape is.
         result.editMode = true;
 
         return result;

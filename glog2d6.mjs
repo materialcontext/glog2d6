@@ -258,6 +258,7 @@ Hooks.once("ready", async function() {
         "systems/glog2d6/templates/actor/actor-character-sheet.hbs",
         "systems/glog2d6/templates/actor/actor-character-compact.hbs",
         "systems/glog2d6/templates/actor/actor-npc-sheet.hbs",
+        "systems/glog2d6/templates/actor/actor-npc-compact.hbs",
         ...itemSheetTemplates(),
         "systems/glog2d6/templates/dialogs/roll-request.hbs",
         "systems/glog2d6/templates/quests/quest-log.hbs",

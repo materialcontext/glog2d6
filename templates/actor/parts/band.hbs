@@ -145,18 +145,5 @@
         </div>
     </div>
 
-    {{!-- A spent attribute does not kill. It takes something, and the table
-          needs to be looking at what. --}}
-    {{#if conditions.any}}
-    <div class="glog-conditions">
-        {{#each conditions.conditions}}
-        <div class="glog-condition is-{{kind}}" title="{{description}} &mdash; {{effect}}">
-            <span class="glog-condition-name">{{name}}</span>
-            <span class="glog-condition-attr">{{attribute}} 0</span>
-        </div>
-        {{/each}}
-    </div>
-    {{/if}}
-
     {{> utility-stack }}
 </section>

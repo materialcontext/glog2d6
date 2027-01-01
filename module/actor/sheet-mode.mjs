@@ -36,9 +36,23 @@ export const SHEET_MODE_SIZES = Object.freeze({
 });
 
 /**
- * The preference lives on the *user*, keyed by actor id. A GM flipping an NPC
- * to compact must not change what its player sees on the same document.
+ * A creature's two shapes.
+ *
+ * A statblock is not a character: there is no inventory, no features and no
+ * skills, so full needs a fraction of the room and compact can carry the four
+ * numbers a fight actually asks for.
  */
+export const NPC_MODE_SIZES = Object.freeze({
+    [SHEET_MODES.COMPACT]: Object.freeze({ width: 360, height: 200 }),
+    [SHEET_MODES.FULL]: Object.freeze({ width: 480, height: 640 })
+});
+
+/** Sizes by actor type, falling back to the character's. */
+export const MODE_SIZES_BY_TYPE = Object.freeze({
+    character: SHEET_MODE_SIZES,
+    npc: NPC_MODE_SIZES
+});
+
 export const SHEET_MODE_FLAG = "sheetMode";
 
 export function isSheetMode(value) {
@@ -55,18 +69,21 @@ export function otherMode(mode) {
         : SHEET_MODES.COMPACT;
 }
 
-export function modeSize(mode) {
-    return SHEET_MODE_SIZES[normalizeMode(mode)];
+export function modeSize(mode, type = "character") {
+    const sizes = MODE_SIZES_BY_TYPE[type] ?? SHEET_MODE_SIZES;
+    return sizes[normalizeMode(mode)];
 }
 
 export function modeFlagPath(actorId) {
     return `${SHEET_MODE_FLAG}.${actorId}`;
 }
 
-export function modeTemplate(mode) {
-    return normalizeMode(mode) === SHEET_MODES.COMPACT
-        ? "systems/glog2d6/templates/actor/actor-character-compact.hbs"
-        : "systems/glog2d6/templates/actor/actor-character-sheet.hbs";
+export function modeTemplate(mode, type = "character") {
+    const compact = normalizeMode(mode) === SHEET_MODES.COMPACT;
+    const stem = type === "npc" ? "npc" : "character";
+    return compact
+        ? `systems/glog2d6/templates/actor/actor-${stem}-compact.hbs`
+        : `systems/glog2d6/templates/actor/actor-${stem}-sheet.hbs`;
 }
 
 /**
@@ -86,6 +103,14 @@ export function modeToggleIcon(mode) {
  * Compact is a palette, not an editor: there is nothing to type into it, so it
  * never offers edit mode and never renders an edit-mode variant.
  */
-export function allowsEditMode(mode) {
+export function allowsEditMode(mode, type = "character") {
+    // A creature's compact shape is a smaller statblock, not a palette: the
+    // GM still types into it, so it keeps its fields in both shapes.
+    if (type === "npc") return true;
     return normalizeMode(mode) === SHEET_MODES.FULL;
+}
+
+/** Which actor types wear two shapes. */
+export function hasModes(type) {
+    return type === "character" || type === "npc";
 }
