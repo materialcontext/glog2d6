@@ -74,7 +74,7 @@
                 "range": "[dice] × 10'",
                 "duration": "Sustainable",
                 "components": "V, S, M (scrying focus)",
-                "description": "You conjure an invisible sensor to a point in space that you designate. You do not have to have line of sight to cast it. If you can see invisible things, the sensor is a duplicate of your eye. As long as you maintain concentration, you can see through this sensor with your normal senses. This spell requires something to scry on, usually a mirror, quiet pool, clouds, or bonfire. If you invest at least two [dice], you can also hear through the sensor. If you invest at least three [dice], you can also speak through the sensor. If you use an actual crystal ball when casting this spell, the range is instead [dice] miles. Crystal balls are rare enough that they are never offered for sale, but are worth upwards of 3,000c."
+                "description": "You conjure an invisible sensor to a point in space that you designate. You do not have to have line of sight to cast it. If you can see invisible things, the sensor is a duplicate of your eye. As long as you maintain concentration, you can see through this sensor with your normal senses. This spell requires something to scry on, usually a mirror, quiet pool, clouds, or bonfire. At 2D you can also hear through the sensor. At 3D you can also speak through the sensor. If you use an actual crystal ball when casting this spell, the range is instead [dice] miles. Crystal balls are rare enough that they are never offered for sale, but are worth upwards of 3,000c."
             }
         },
         {
