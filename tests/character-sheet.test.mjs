@@ -662,7 +662,7 @@ describe("the sheets that are not characters", () => {
     const defaults = /static get defaultOptions\(\)[\s\S]*?\n    \}/.exec(sheet)[0];
 
     it("leaves the shared defaults sized for an NPC", () => {
-        expect(defaults).toContain("width: 600");
+        expect(defaults).toContain("width: 800");
         expect(defaults).not.toContain("glog-character");
     });
 
