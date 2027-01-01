@@ -15,6 +15,7 @@ import {
     riskingDoom,
     schoolFor
 } from "../module/systems/mishaps.mjs";
+import { DEFAULT_SAVE_ATTRIBUTE, ROLL_TYPES, SAVE_DC, saveAttribute } from "../module/systems/roll-requests.mjs";
 import {
     BASE_TURNS,
     advanceCast,
@@ -226,6 +227,60 @@ describe("what the sheet says about a spell in progress", () => {
         expect(castingReadout({ casting: cast }).label).toBe("Fireball in 3 turns");
         expect(castingReadout({ casting: { ...cast, remaining: 1 } }).label)
             .toBe("Fireball fires at end of turn");
+    });
+});
+
+describe("a save with no attribute named", () => {
+    it("falls to Charisma, as most saves against strange magic do", () => {
+        expect(DEFAULT_SAVE_ATTRIBUTE).toBe("cha");
+        expect(saveAttribute({})).toBe("cha");
+        expect(saveAttribute({ attribute: "" })).toBe("cha");
+    });
+
+    it("lets a spell that names one override it", () => {
+        // Keep Still's "Str Save" is a deliberate departure.
+        expect(saveAttribute({ attribute: "str" })).toBe("str");
+        expect(saveAttribute({ attribute: "STR" })).toBe("str");
+    });
+
+    it("builds a save roll even when the GM named nothing", () => {
+        const actor = { system: { attributes: { cha: { mod: 2 } }, saves: { cha: { bonus: 1 } } } };
+        expect(() => ROLL_TYPES.save.data(actor, {})).not.toThrow();
+        expect(ROLL_TYPES.save.data(actor, {}).save).toBe(1);
+    });
+
+    it("still answers to the one difficulty", () => {
+        expect(ROLL_TYPES.save.dc).toBe(SAVE_DC);
+    });
+});
+
+describe("the delay actually counting down", () => {
+    it("ticks on a turn change and fires at zero", () => {
+        // casting.mjs had the arithmetic and nothing called it, so a held
+        // spell was announced and then sat there forever.
+        const source = read("module/systems/casting-tracker.mjs");
+        expect(source).toContain('Hooks.on("updateCombat"');
+        expect(source).toContain("advanceCast(actor.system.casting)");
+        expect(source).toContain("fireHeldCast()");
+    });
+
+    it("asks for the hold check off the blow just landed", () => {
+        const source = read("module/systems/casting-tracker.mjs");
+        expect(source).toContain('Hooks.on("preUpdateActor"');
+        // Read from the update, not from the actor: the damage is this blow,
+        // not whatever the total happens to be now.
+        expect(source).toContain("Number(actor.system.hp.value) - Number(next)");
+    });
+
+    it("fires a held cast without beginning to hold it again", () => {
+        const source = read("module/actor/systems/actor-spell-system.mjs");
+        expect(source).toContain("fireHeldCast");
+        // fireSpell, not castSpell -- otherwise it would hold itself forever.
+        expect(source).toMatch(/fireHeldCast\(\)[\s\S]{0,700}caster\.fireSpell\(\)/);
+    });
+
+    it("is registered", () => {
+        expect(read("glog2d6.mjs")).toContain("initCasting()");
     });
 });
 

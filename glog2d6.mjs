@@ -14,6 +14,7 @@ import { blowFrom, initGMRolls } from "./module/systems/gm-roll-system.mjs";
 import { initPrompts } from "./module/systems/prompts.mjs";
 import { initDelve } from "./module/systems/delve-tracker.mjs";
 import { initConditions } from "./module/systems/conditions-tracker.mjs";
+import { initCasting } from "./module/systems/casting-tracker.mjs";
 import { applyDamage, initContestFlow } from "./module/systems/contest-flow.mjs";
 import { actorFrom } from "./module/systems/actor-ref.mjs";
 import { initQuests, questApi } from "./module/quests/quest-system.mjs";
@@ -112,6 +113,7 @@ Hooks.once('init', async function() {
     initPrompts();
     initDelve();
     initConditions();
+    initCasting();
     initContestFlow();
 
     // Every kind of request -- a save, a recon check, a trauma save -- is

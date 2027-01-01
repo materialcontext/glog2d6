@@ -27,8 +27,11 @@
     <div class="form-group flex flex-col flex-gap-2" data-field="attribute" hidden>
         <label class="text-small text-bold text-upper text-muted">Attribute</label>
         <select name="attribute" class="input">
-            {{#each attributes as |attr|}}
-            <option value="{{attr}}">{{upperCase attr}}</option>
+            {{!-- Charisma is preselected: it is what most saves against
+                  strange magic use, and a spell that names another attribute
+                  is the GM's cue to change it. --}}
+            {{#each attributeChoices as |attr|}}
+            <option value="{{attr.key}}" {{#if attr.selected}}selected{{/if}}>{{attr.label}}</option>
             {{/each}}
         </select>
     </div>

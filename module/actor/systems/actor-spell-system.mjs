@@ -1,11 +1,32 @@
 // module/actor/systems/actor-spell-system.mjs
 import { blocksCasting } from "../../systems/conditions.mjs";
-import { advanceCast, beginCast, castingTurns, firesImmediately } from "../../systems/casting.mjs";
+import { beginCast, firesImmediately } from "../../systems/casting.mjs";
 import { castingConsequence, doomFor, doomStanding, mishapFor, schoolFor } from "../../systems/mishaps.mjs";
 
 export class ActorSpellSystem {
     constructor(actor) {
         this.actor = actor;
+    }
+
+    /**
+     * Fire a spell that has been held across turns.
+     *
+     * The countdown is over, so this skips the "does it fire now" question
+     * that castSpellWithDice asks -- otherwise a held cast would begin
+     * holding itself again, forever.
+     */
+    async fireHeldCast() {
+        const cast = this.actor.system?.casting;
+        const spell = this.actor.items.get(cast?.spellId);
+        if (!spell) {
+            await this.actor.update({ "system.casting.remaining": 0 });
+            return null;
+        }
+
+        const caster = new SpellCaster(this.actor, spell, cast.dice);
+        const result = await caster.fireSpell();
+        await this.actor.update({ "system.casting": beginCast({}, 0) });
+        return result;
     }
 
     async castSpellWithDice(spell, diceCount) {
