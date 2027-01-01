@@ -223,11 +223,19 @@ export class GLOG2D6Actor extends Actor {
 
     // Chat message helper
     async _createRollChatMessage(title, roll, extraContent = '', rollContext = null, builderOptions = {}) {
+        // A roll made from the sheet is public. Subtlety comes from the GM
+        // asking for it on the request form, which arrives here as an
+        // option; the only thing resolve still decides on its own is
+        // whether a feature overrides that.
         const resolution = rollContext
-            ? SubtleRollPolicy.resolve(this, rollContext)
+            ? SubtleRollPolicy.resolve(this, rollContext, { requested: builderOptions.subtle })
             : { subtle: false, revealOnCritical: false };
         const builder = new RollChatMessageBuilder(this, title, roll, extraContent, rollContext);
-        return await builder.createAndSend({ subtle: resolution.subtle, revealOnCritical: resolution.revealOnCritical, ...builderOptions });
+        return await builder.createAndSend({
+            ...builderOptions,
+            subtle: resolution.subtle,
+            revealOnCritical: resolution.revealOnCritical
+        });
     }
 
     // Dice result extraction helper

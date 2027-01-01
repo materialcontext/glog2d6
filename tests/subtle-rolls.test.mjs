@@ -3,8 +3,10 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { RollChatMessageBuilder } from "../module/actor/actor.mjs";
 
 /**
- * WIS, INT and CHA checks are meant to be resolved by the GM without the
- * player learning what the dice said -- the GM narrates the outcome instead.
+ * A subtle roll is resolved without the player learning what the dice said:
+ * the GM narrates the outcome instead. Which rolls those are is now the GM's
+ * choice on the request form rather than a fixed list of kinds, but the
+ * mechanism below is unchanged.
  *
  * `whisper` alone does not do that. ChatMessage#visible returns true for the
  * message's own author, and the author is the player who clicked, so a

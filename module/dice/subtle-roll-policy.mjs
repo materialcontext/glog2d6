@@ -1,37 +1,19 @@
 /**
- * Resolves whether a given roll should be subtle (whispered to GM only)
- * and whether a critical result should auto-reveal it.
+ * Whether a roll is subtle, and whether a critical result reveals it.
  *
- * This is a pure function — no side effects, safe to call anywhere.
+ * There used to be a table here saying which KINDS of roll were hidden:
+ * Wisdom, Intellect, Charisma and Stealth always, everything else never. It
+ * was a particular table's house style written into the system, and it was
+ * wrong about as often as it was right -- a Wisdom check to remember a name
+ * has nothing to hide, and a Strength check to force a door quietly has
+ * everything. Worse, it fired on rolls the player made from their own sheet,
+ * where nobody had asked for secrecy at all.
+ *
+ * Subtlety is a property of the moment, so the GM chooses it when they call
+ * for the roll. A roll made from the sheet is public.
+ *
+ * This is a pure function -- no side effects, safe to call anywhere.
  */
-
-const SUBTLE_DEFAULTS = {
-    // Combat — always public
-    attack:       false,
-    defense:      false,
-    damage:       false,
-
-    // Saves and physical outcomes — player knows the result
-    save:         false,
-    movement:     false,
-    trauma:       false,
-
-    // Physical attributes — self-evident
-    strength:     false,
-    dexterity:    false,
-    constitution: false,
-
-    // Mental/social attributes — GM narrates outcome
-    wisdom:       true,
-    intellect:    true,
-    social:       true,   // covers CHA checks + diplomacy/intimidate/reaction
-
-    // Skills
-    stealth:      true,
-
-    // Features default public; individual features opt in via rollConfigs
-    feature:      false,
-};
 
 const SUBTLE_NOTIFICATIONS = {
     stealth:   (name) => `${name} moves carefully...`,
@@ -43,13 +25,18 @@ const SUBTLE_NOTIFICATIONS = {
 export class SubtleRollPolicy {
     /**
      * @param {Actor} actor
-     * @param {string} rollContext  — must match a key in SUBTLE_DEFAULTS
+     * @param {string} rollContext  names the kind of roll, for notification text
+     * @param {object} [options]
+     * @param {boolean} [options.requested] the GM asked for this one to be hidden
      * @returns {{ subtle: boolean, revealOnCritical: boolean, reason: string|null }}
      */
-    static resolve(actor, rollContext) {
-        const defaultSubtle = SUBTLE_DEFAULTS[rollContext] ?? false;
+    static resolve(actor, rollContext, { requested = false } = {}) {
+        const defaultSubtle = Boolean(requested);
 
-        // Stalker: stealth rolls are always visible to the rolling player
+        // Stalker sees their own stealth roll even when the GM asked for a
+        // hidden one. The feature says the character always knows how
+        // quietly they moved, and a GM's blanket choice for the table should
+        // not quietly cancel a class feature someone spent a template on.
         if (rollContext === 'stealth') {
             const hasStalker = actor.items.some(i =>
                 i.type === 'feature' &&
