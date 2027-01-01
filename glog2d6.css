@@ -2742,3 +2742,70 @@
     background: rgba(120, 46, 34, 0.12);
     color: var(--atk);
 }
+
+/* ==========================================================================
+   Conditions -- what an attribute spent to 0 leaves behind
+   ========================================================================== */
+
+.glog-conditions {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 6px;
+}
+
+.glog-condition {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 2px;
+    border-left: 3px solid rgba(120, 20, 20, 0.7);
+    background: rgba(120, 20, 20, 0.08);
+    min-width: 0;
+    cursor: help;
+}
+
+.glog-condition-name {
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: rgba(120, 20, 20, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.glog-condition-attr {
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
+/* Losing the capacity outright reads heavier than losing the control of it. */
+.glog-condition.is-incapable {
+    border-left-color: rgba(120, 20, 20, 1);
+    background: rgba(120, 20, 20, 0.14);
+}
+
+.glog-condition.is-unreliable {
+    border-left-color: rgba(150, 90, 20, 0.8);
+    background: rgba(150, 90, 20, 0.08);
+}
+
+.glog-condition.is-unreliable .glog-condition-name {
+    color: rgba(130, 78, 18, 0.95);
+}
+
+.glog-condition.is-cursed {
+    border-left-color: rgba(70, 40, 110, 0.8);
+    background: rgba(70, 40, 110, 0.08);
+}
+
+.glog-condition.is-cursed .glog-condition-name {
+    color: rgba(62, 36, 98, 0.95);
+}

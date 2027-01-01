@@ -1,5 +1,6 @@
 // module/actor/systems/actor-bonus-system.ms
 import { BonusCalculator } from "../../systems/bonus-calculator.mjs";
+import { conditionSummary } from "../../systems/conditions.mjs";
 
 export class ActorBonusSystem {
     constructor(actor) {
@@ -44,15 +45,25 @@ export class ActorBonusSystem {
 
         const penalties = this.actor.traumaSystem.getWoundPenalties();
 
-        // Apply stat penalties to effective values
+        // Apply stat penalties to effective values.
+        //
+        // The floor is 0, not 1. An attribute reaching 0 is the trigger for a
+        // condition (systems/conditions), so clamping at 1 made that rule
+        // unreachable: no amount of damage could ever spend a stat all the way
+        // down.
         for (const [stat, penalty] of Object.entries(penalties.stats)) {
             if (penalty > 0) {
                 const attr = this.actor.system.attributes[stat];
-                const effectiveValue = Math.max(1, attr.value - penalty);
+                const effectiveValue = Math.max(0, attr.value - penalty);
                 attr.effectiveValue = effectiveValue;
                 attr.effectiveMod = this.actor.attributeSystem.calculateSingleModifier(effectiveValue);
             }
         }
+
+        // A spent attribute does not kill; it takes something away and leaves
+        // the character standing. Derived so the sheet and the chat cards read
+        // from one place.
+        this.actor.system.conditions = conditionSummary(this.actor.system.attributes);
 
         // Store wound effects for UI display
         this.actor.system.wounds.effects = {

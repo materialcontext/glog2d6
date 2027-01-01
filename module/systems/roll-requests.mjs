@@ -182,6 +182,43 @@ export function rollSpec(type, actor, params = {}) {
 }
 
 /**
+ * Which attribute a request leans on, whatever its formula looks like.
+ *
+ * The conditions in systems/conditions reach a roll through its attribute, so
+ * something has to say that a firearm attack is Dexterity's problem and a
+ * trauma save is Constitution's. A type that is nobody's own nerve -- morale,
+ * which is rolled for troops rather than by the character -- answers null and
+ * is left alone.
+ *
+ * @param {string} type
+ * @param {object} [params]
+ * @returns {string|null}
+ */
+export function attributeForRoll(type, params = {}) {
+    switch (type) {
+        case "attribute":
+        case "save":
+            return String(params.attribute ?? "").toLowerCase() || null;
+        case "skill":
+            return SKILL_ATTRS[params.skill] ?? "cha";
+        case "initiative":
+        case "defense":
+            return "dex";
+        case "trauma":
+            return "con";
+        case "attack":
+            // A blade is strength's to swing; a trigger is not.
+            return ["ranged", "firearm", "explosive"].includes(params.weaponType) ? "dex" : "str";
+        case "recon":
+            return "wis";
+        case "reaction":
+            return "cha";
+        default:
+            return null;
+    }
+}
+
+/**
  * Whether a total passed. A type can carry its own target -- a trauma save is
  * always against 10 -- and the GM can name one for anything else.
  */

@@ -25,6 +25,7 @@ import {
     rollFormulaFor,
     severityFor
 } from "../../systems/wound-table.mjs";
+import { severityBonus } from "../../systems/conditions.mjs";
 import { TRAUMA_DC, requestDamage, rollSpec, succeeded, traumaBonus } from "../../systems/roll-requests.mjs";
 import {
     anatomyTags,
@@ -427,7 +428,9 @@ class WoundApplier {
             total: roll.total,
             damage: this.damage,
             entryCount: table.length,
-            carried
+            carried,
+            // Terminal: a body with no margin left reads every wound worse.
+            conditionBonus: severityBonus(this.actor?.system?.conditions?.keys ?? [])
         });
         const entry = await this._entryFor(severity, table, worldTable);
 

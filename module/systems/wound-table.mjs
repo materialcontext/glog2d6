@@ -43,13 +43,15 @@ export function rollFormulaFor(table) {
  * The number a table's ranges are read against: its own total when it owns the
  * roll, and a computed severity when it does not.
  */
-export function severityFor(table, { total, damage, entryCount, carried = 0 } = {}) {
-    // Wounds already carried push the lookup down the table either way. A
-    // table that owns its roll keeps its own ranges, so nothing is clamped;
-    // a plain list is still bounded by its own length.
+export function severityFor(table, { total, damage, entryCount, carried = 0, conditionBonus = 0 } = {}) {
+    // Wounds already carried push the lookup down the table either way, and so
+    // does a Terminal condition. A table that owns its roll keeps its own
+    // ranges, so nothing is clamped; a plain list is still bounded by its own
+    // length.
+    const extra = Math.max(0, Math.floor(Number(conditionBonus) || 0));
     return ownsItsRoll(table)
-        ? Math.floor(Number(total) || 0) + carriedBonus(carried)
-        : woundSeverity(total, damage, entryCount, carried);
+        ? Math.floor(Number(total) || 0) + carriedBonus(carried) + extra
+        : woundSeverity(total, damage, entryCount, carried, extra);
 }
 
 /** The result whose range covers a value. */

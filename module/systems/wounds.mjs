@@ -88,17 +88,24 @@ export const SEVERITY_DIE = 12;
  * nastiest entries mean by "take 2 wounds instead of 1" -- the second of those
  * two is read one row worse than the first.
  *
+ * A Terminal character -- one whose Constitution has been spent to 0 -- reads
+ * one row further down again, which is what "every wound is worse than it
+ * would be" means at the table.
+ *
  * @param {number} dieResult      A d12 result, 1..SEVERITY_DIE.
  * @param {number} excessDamage   Damage taken past 0 HP.
  * @param {number} tableSize      How many wounds the table holds.
  * @param {number} [carriedWounds] Unhealed wounds already on the body.
+ * @param {number} [conditionBonus] Extra rows from a condition; see
+ *                                  systems/conditions severityBonus.
  * @returns {number} A 1-based index into the wound table.
  */
-export function woundSeverity(dieResult, excessDamage, tableSize, carriedWounds = 0) {
+export function woundSeverity(dieResult, excessDamage, tableSize, carriedWounds = 0, conditionBonus = 0) {
     const die = clampInt(dieResult, 1, SEVERITY_DIE);
     const excess = Math.max(1, Math.floor(Number(excessDamage) || 1));
     const size = Math.max(1, Math.floor(Number(tableSize) || 1));
-    return clampInt(Math.ceil((die + excess) / 2) + carriedBonus(carriedWounds), 1, size);
+    const extra = Math.max(0, Math.floor(Number(conditionBonus) || 0));
+    return clampInt(Math.ceil((die + excess) / 2) + carriedBonus(carriedWounds) + extra, 1, size);
 }
 
 /**
