@@ -312,6 +312,23 @@ export function fieldsForTypes(types) {
     return seen;
 }
 
+/**
+ * Whether this viewer is kept from the answer.
+ *
+ * Subtlety used to be a property of the KIND of roll: a table in
+ * dice/subtle-roll-policy said Wisdom, Intellect, Charisma and Stealth were
+ * always hidden and everything else never was. That is a ruling about a
+ * particular table's style baked into the system, and it was wrong as often
+ * as it was right -- a Wisdom check to remember a name has nothing to hide,
+ * and a Strength check to force a door quietly has everything.
+ *
+ * It belongs to the moment instead, so the GM says so when they call for
+ * the roll.
+ */
+export function hidesResult(request, viewer = {}) {
+    return Boolean(request?.subtle) && !viewer?.isGM;
+}
+
 /** Whether the request has been answered. */
 export function isComplete(request) {
     const answered = request?.results?.size ?? 0;

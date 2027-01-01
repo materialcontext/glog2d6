@@ -46,15 +46,34 @@ class DefenseCalculator {
         const dexBonus = this.calculateDexterityBonus();
         const specialBonuses = this.getSpecialDefenseBonuses();
 
+        // A wound that costs you defence costs you defence. Stored and
+        // printed for a long time without ever being subtracted, so the
+        // status bar read "Defence -1" beside a button that had not moved.
+        //
+        // Safe here because defence is calculated after the bonus system
+        // has run, which is what fills in wounds.effects.
+        const wound = Math.max(0, Number(this.system.wounds?.effects?.defensePenalty) || 0);
+
         return {
             armor: armorData.armor,
             shield: armorData.shield,
             dexBonus: dexBonus,
+            // What went into the number, named, for the Defend tooltip.
+            //
+            // Reported here rather than reconstructed by the sheet, because
+            // the sheet would get it wrong: only the FIRST equipped armour
+            // and the FIRST equipped shield count, and breakage reduces what
+            // each is worth. A tooltip that added up every worn piece at its
+            // printed bonus would disagree with the button above it.
+            sources: armorData.sources
+                .concat(dexBonus > 0 ? [{ label: "Dexterity", value: dexBonus }] : [])
+                .concat(wound ? [{ label: "Wounds", value: -wound }] : []),
             meleeBonus: specialBonuses.melee,
             rangedBonus: specialBonuses.ranged,
-            meleeTotal: armorData.total + dexBonus + specialBonuses.melee,
-            rangedTotal: armorData.total + dexBonus + specialBonuses.ranged,
-            total: armorData.total + dexBonus, // Backwards compatibility
+            meleeTotal: armorData.total + dexBonus + specialBonuses.melee - wound,
+            rangedTotal: armorData.total + dexBonus + specialBonuses.ranged - wound,
+            total: armorData.total + dexBonus - wound, // Backwards compatibility
+            woundPenalty: wound,
             armorEncumbrance: armorData.encumbrance
         };
     }
@@ -64,11 +83,21 @@ class DefenseCalculator {
         const shieldBonus = this.getEquippedShieldBonus();
         const armorEncumbrance = this.getArmorEncumbrance();
 
+        const worn = this.items.find(item => item.type === "armor" && item.system.equipped);
+        const held = this.items.find(item => item.type === "shield" && item.system.equipped);
+
+        // Named at the value they are actually contributing, which is not
+        // the value printed on the item once it has taken breakage.
+        const sources = [];
+        if (worn && armorBonus) sources.push({ label: worn.name || "Armour", value: armorBonus });
+        if (held && shieldBonus) sources.push({ label: held.name || "Shield", value: shieldBonus });
+
         return {
             armor: armorBonus,
             shield: shieldBonus,
             total: armorBonus + shieldBonus,
-            encumbrance: armorEncumbrance
+            encumbrance: armorEncumbrance,
+            sources
         };
     }
 

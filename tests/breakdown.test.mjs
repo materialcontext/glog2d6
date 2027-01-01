@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-    armourParts,
     featureParts,
+    mergeParts,
     meaningful,
     part,
     signed,
@@ -68,6 +68,32 @@ describe("the tooltip", () => {
     });
 });
 
+describe("merging what one feature granted twice", () => {
+    /**
+     * Soldier grants +1 to all attacks and another +1 to firearms. Its own
+     * text says "+2 to attacks with firearms", so the tooltip says +2 once
+     * rather than +1 twice.
+     */
+    it("sums a source that appears in two breakdowns", () => {
+        expect(mergeParts([part("Soldier", 1), part("Soldier", 1)]))
+            .toEqual([part("Soldier", 2)]);
+    });
+
+    it("keeps separate sources apart", () => {
+        expect(mergeParts([part("Level 2", 2), part("Soldier", 1)]))
+            .toEqual([part("Level 2", 2), part("Soldier", 1)]);
+    });
+
+    it("keeps first-seen order, so a tooltip does not shuffle", () => {
+        expect(mergeParts([part("B", 1), part("A", 1), part("B", 1)]).map(e => e.label))
+            .toEqual(["B", "A"]);
+    });
+
+    it("drops anything unnamed rather than merging it into a blank line", () => {
+        expect(mergeParts([part("", 3), null, undefined])).toEqual([]);
+    });
+});
+
 describe("where the parts come from", () => {
     /** The calculator already records the feature. That was the whole point. */
     it("names the feature that granted a bonus", () => {
@@ -82,20 +108,6 @@ describe("where the parts come from", () => {
     it("skips a feature that granted nothing", () => {
         expect(featureParts([{ source: "Acrobat Training", value: 0 }])).toEqual([]);
         expect(featureParts()).toEqual([]);
-    });
-
-    it("names each worn piece separately, so you can see which is working", () => {
-        expect(armourParts([
-            { type: "armor", name: "Padded Armor", system: { equipped: true, armorBonus: 1 } },
-            { type: "shield", name: "Kite Shield", system: { equipped: true, armorBonus: 1 } }
-        ])).toEqual([part("Padded Armor", 1), part("Kite Shield", 1)]);
-    });
-
-    it("ignores armour that is not worn, and anything that is not armour", () => {
-        expect(armourParts([
-            { type: "armor", name: "Spare", system: { equipped: false, armorBonus: 2 } },
-            { type: "weapon", name: "Axe", system: { equipped: true, armorBonus: 2 } }
-        ])).toEqual([]);
     });
 
     it("makes a wound penalty negative however it arrives", () => {
@@ -118,9 +130,40 @@ describe("the wiring", () => {
         }
     });
 
-    it("builds the Defend tip out of the worn armour", () => {
+    /**
+     * The first cut subtracted the parts it could name from the total and
+     * labelled the remainder "Attribute". Equipping a rifle grew the
+     * remainder, so the tooltip reported that an attribute had risen --
+     * doubly wrong, because attack comes from class level and no attribute
+     * touches it. Nothing may be reconstructed by subtraction again.
+     */
+    it("never labels a leftover", () => {
         const source = read("module/actor/data-context-builder.mjs");
-        expect(source).toContain("armourParts(items)");
+        const tips = source.slice(source.indexOf("this.context.combatTiles = ["),
+                                  source.indexOf("this.context.hpBar"));
+        expect(tips).not.toContain('part("Attribute"');
+        expect(tips).not.toMatch(/num\(tile\.value\)\s*-/);
+    });
+
+    it("takes the Defend parts from the calculator rather than the item list", () => {
+        const source = read("module/actor/data-context-builder.mjs");
+        expect(source).toContain("system.defense?.sources");
+        // Only the first equipped armour and shield count, and breakage
+        // reduces them, so the sheet cannot work this out from the items.
+        expect(source).not.toContain("armourParts");
+    });
+
+    it("adds the firearm-only bonus to the firearm tile alone", () => {
+        const source = read("module/actor/data-context-builder.mjs");
+        expect(source).toContain("tile.includesFirearm");
+        expect(read("module/actor/sheet-readouts.mjs")).toContain("includesFirearm: true");
+    });
+
+    it("builds attack from the class level, which is where it comes from", () => {
+        const source = read("module/actor/data-context-builder.mjs");
+        expect(source).toContain("`Level ${level}`");
+        expect(read("module/actor/systems/actor-combat-system.mjs"))
+            .toContain("this.actor.system.combat.attack.value = level;");
     });
 
     it("no longer has an In effect panel to put it in", () => {

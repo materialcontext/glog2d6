@@ -86,16 +86,26 @@ export function featureParts(breakdown = []) {
 }
 
 /**
- * A worn piece's contribution to defence, named so a player can see which
- * of two pieces is doing the work.
+ * One line per source, summing anything granted twice.
+ *
+ * A feature can contribute to the same number through more than one target:
+ * Soldier grants +1 to all attacks and another +1 to firearms, so a firearm
+ * tooltip assembled from both breakdowns would list "Soldier +1" twice. The
+ * feature's own text says "+2 to attacks with firearms", and the tooltip
+ * should agree with the feature.
+ *
+ * First-seen order, because that is the order the calculator found them in
+ * and re-sorting would make a tooltip shuffle as bonuses change.
  */
-export function armourParts(items = []) {
-    return items
-        .filter(item =>
-            (item?.type === "armor" || item?.type === "shield")
-            && item?.system?.equipped
-            && num(item.system.armorBonus) !== 0)
-        .map(item => part(item.name || "Armour", num(item.system.armorBonus)));
+export function mergeParts(parts = []) {
+    const byLabel = new Map();
+
+    for (const entry of parts) {
+        if (!entry?.label) continue;
+        byLabel.set(entry.label, (byLabel.get(entry.label) ?? 0) + num(entry.value));
+    }
+
+    return [...byLabel].map(([label, value]) => part(label, value));
 }
 
 /**

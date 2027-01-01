@@ -247,7 +247,7 @@ export class GMRollSystem {
      * `fulfilment` says who has to answer: everyone named, or any one of
      * them. The first is a save each; the second is "somebody deal with this".
      */
-    async create(types, actorIds, params = {}, { fulfilment = FULFILMENT.ALL } = {}) {
+    async create(types, actorIds, params = {}, { fulfilment = FULFILMENT.ALL, subtle = false } = {}) {
         if (!game.user.isGM) throw new Error("GM only");
 
         const keys = Array.isArray(types) ? types : [types];
@@ -263,6 +263,10 @@ export class GMRollSystem {
             id: foundry.utils.randomID(),
             options,
             fulfilment: normaliseFulfilment(fulfilment),
+            // The GM said to keep this one from the table. Unlike a sheet
+            // roll, the dice here are evaluated on the GM's own client, so
+            // this is real secrecy and not only a hidden message.
+            subtle: Boolean(subtle),
             // The first option is also the request's own type, so everything
             // written against a single-type request still reads.
             type: options[0].type,
@@ -312,6 +316,7 @@ export class GMRollSystem {
         const result = { ...(await this._roll(roll, actor, option)), option: option.type };
         roll.results.set(actorId, result);
         await this._updateMessage(roll);
+        await this._whisperResult(roll, option, result);
 
         if (isComplete(roll)) {
             await this._complete(roll);
@@ -422,8 +427,41 @@ export class GMRollSystem {
             if (!results.size) continue;
 
             const content = option.config.onComplete?.({ ...roll, config: option.config, results });
-            if (content) await ChatMessage.create({ content });
+            if (!content) continue;
+
+            // The summary names totals and who passed, so on a hidden
+            // request it is the answer and goes where the answer goes.
+            await ChatMessage.create(roll.subtle
+                ? {
+                    content,
+                    whisper: ChatMessage.getWhisperRecipients("GM").map(user => user.id),
+                    blind: true,
+                    flags: { glog2d6: { rollRequest: roll.id, subtleResult: true } }
+                }
+                : { content });
         }
+    }
+
+    /**
+     * The result, to the GM alone, when the card is not showing it.
+     *
+     * Blind as well as whispered: ChatMessage#visible is true for a
+     * message's own author, and the author here is the GM, so whisper alone
+     * would be enough -- but the request can be executed on behalf of a
+     * player, and blind costs nothing and closes that.
+     */
+    async _whisperResult(roll, option, result) {
+        if (!roll.subtle) return;
+
+        await ChatMessage.create({
+            content: `<div class="section p-10 border-primary">
+                <div class="text-small text-bold text-upper text-muted mb-4">${option.name} &mdash; hidden</div>
+                ${option.config.row(result, roll)}
+            </div>`,
+            whisper: ChatMessage.getWhisperRecipients("GM").map(user => user.id),
+            blind: true,
+            flags: { glog2d6: { rollRequest: roll.id, subtleResult: true } }
+        });
     }
 
     _buildContent(roll) {
@@ -432,6 +470,12 @@ export class GMRollSystem {
 
         const rows = actors.map(actor => {
             const result = roll.results.get(actor.id);
+            // The card is one message read by everyone, so a hidden request
+            // says only that the roll happened. The GM reads the number in
+            // the whisper beside it.
+            if (result && roll.subtle) {
+                return `<div class="mb-4 text-small text-muted">${actor.name} rolled.</div>`;
+            }
             if (result) return this._option(roll, result.option).config.row(result, roll);
 
             const buttons = roll.options.map(option => `

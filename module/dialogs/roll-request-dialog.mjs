@@ -98,7 +98,8 @@ export class RollRequestDialog extends FormApplication {
 
         try {
             await game.glog2d6.gmRollSystem.create(
-                types, actorIds, requestParams(types, data), { fulfilment: data.fulfilment }
+                types, actorIds, requestParams(types, data),
+                { fulfilment: data.fulfilment, subtle: Boolean(data.subtle) }
             );
             const named = types.map(type => ROLL_TYPES[type].name).join(" or ");
             ui.notifications.info(`${named} called for`);
