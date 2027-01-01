@@ -118,15 +118,19 @@ export function arrange(sections = []) {
 /**
  * The whole bar.
  *
+ * XP and haul are not here. They are two named fields with edit inputs and
+ * a bank action on one of them, so routing them through a generic list of
+ * {key, value} bought nothing and cost the template its clarity. They are
+ * written directly in status-bar.hbs.
+ *
  * @param {object} input
- * @param {Array}  input.resources fixed readouts, always drawn, never collapsed
  * @param {Array}  input.conditions spent attributes, always drawn in full
  * @param {Array}  input.wounds     woundEffectRows output
  * @param {object} input.kit        { broken, damaged, noisy }
  * @param {object} input.load       { total, fromSlots, fromKit }
  */
 export function statusBar({
-    resources = [], conditions = [], wounds = [], kit = {}, load = {}
+    conditions = [], wounds = [], kit = {}, load = {}
 } = {}) {
     const wounded = woundEntries(wounds);
     const { groups, flat, total } = arrange([
@@ -136,7 +140,6 @@ export function statusBar({
     ]);
 
     return {
-        resources,
         conditions,
         groups,
         flat,

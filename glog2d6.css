@@ -1437,7 +1437,10 @@
    carries two labelled buttons per row where the readouts carry one. */
 .glog-band-utility {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+    /* Two tiles, two columns. XP and haul were a third and wrapped to a
+       second row in a band that is one fixed 52px row; they live in the
+       status bar now. A test counts the tiles against these columns. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 6px;
     min-width: 0;
 }
@@ -2169,9 +2172,9 @@
    than wrapping (see systems/status-bar), so the only thing that can push
    this open is a drawer the player asked for.                              */
 
-.glog-status {
+.glog-sheet .glog-status {
     grid-column: 1 / -1;
-    height: 26px;
+    height: 24px;
     box-sizing: border-box;
     display: flex;
     align-items: stretch;
@@ -2179,39 +2182,73 @@
     background: var(--sunk);
     border: 1px solid var(--hair);
     border-radius: 3px;
-    font-size: var(--fs-body);
+    /* Stated, not inherited. The bar sits at the foot of the grid where a
+       stray inherited size is least obvious and worst looking. */
+    font-family: inherit;
+    font-size: var(--fs-micro);
+    line-height: 1;
+    color: var(--ink);
 }
 
-.glog-status-fixed {
+.glog-sheet .glog-status-fixed {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 10px;
     flex-shrink: 0;
-    padding: 0 10px;
+    padding: 0 9px;
     border-right: 1px solid var(--hair);
 }
 
-.glog-status-res {
+/* A <label> so the key is part of the field's hit area in edit mode. */
+.glog-sheet .glog-status-res {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    gap: 4px;
     white-space: nowrap;
+    min-width: 0;
 }
 
-.glog-status-k {
+.glog-sheet .glog-status-res.clickable:hover .glog-status-v { color: var(--atk); }
+
+.glog-sheet .glog-status-k {
     font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: 0.5px;
     color: var(--quiet);
-    margin-right: 3px;
 }
 
-.glog-status-v { font-weight: 700; }
-.glog-status-sub { color: var(--quiet); }
+.glog-sheet .glog-status-v {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
 
-/* Clipped, not wrapped: the bar keeps its height even if a GM writes a very
-   long wound effect. Nothing is lost -- a long group is behind its own
-   token, and the title attribute carries the rest. */
-.glog-status-flow {
+.glog-sheet .glog-status-sub {
+    font-weight: 400;
+    color: var(--quiet);
+}
+
+.glog-sheet .glog-status-flag {
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--atk);
+}
+
+/* Narrow and flush: the bar is 24px and an ordinary input would burst it. */
+.glog-sheet .glog-status-input {
+    width: 44px;
+    height: 16px;
+    padding: 0 3px;
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    background: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--ink);
+}
+
+.glog-sheet .glog-status-flow {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -2221,17 +2258,23 @@
     overflow: hidden;
 }
 
-.glog-status-chip {
+.glog-sheet .glog-status-chip {
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 16px;
+    box-sizing: border-box;
     border: 1px solid var(--hair);
     background: #fff;
-    border-radius: 3px;
-    padding: 1px 6px;
+    border-radius: 2px;
+    padding: 0 5px;
     font-size: var(--fs-micro);
+    line-height: 1;
     white-space: nowrap;
 }
 
-.glog-status-chip.is-bad {
+.glog-sheet .glog-status-chip.is-bad {
     border-color: #dcbab6;
     background: #fbf4f3;
     color: #8c2f26;
@@ -2239,7 +2282,7 @@
 
 /* A spent attribute is the one thing here that changes what the character
    may attempt at all, so it is the only thing drawn at full strength. */
-.glog-status-chip.is-condition {
+.glog-sheet .glog-status-chip.is-condition {
     border-color: var(--atk);
     background: var(--atk);
     color: #fff;
@@ -2248,7 +2291,7 @@
 
 /* Raised, darker-bordered and carrying a caret, against chips that sit flat.
    If these two ever read alike, players stop trying either. */
-.glog-status-tok {
+.glog-sheet .glog-status-tok {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -2259,41 +2302,44 @@
     border: 1px solid #c69a93;
     background: linear-gradient(#fdf7f6, #f6e9e7);
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.09);
-    border-radius: 3px;
-    padding: 2px 7px;
+    border-radius: 2px;
+    height: 17px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    line-height: 1;
     color: #8c2f26;
     white-space: nowrap;
 }
 
-.glog-status-tok:hover {
+.glog-sheet .glog-status-tok:hover {
     background: linear-gradient(#fdf7f6, #efdcd9);
     border-color: #a9736a;
 }
 
-.glog-status-tok:active {
+.glog-sheet .glog-status-tok:active {
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
     transform: translateY(1px);
 }
 
-.glog-status-tok.is-open {
+.glog-sheet .glog-status-tok.is-open {
     background: var(--atk);
     border-color: var(--atk);
     color: #fff;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-.glog-status-cv {
+.glog-sheet .glog-status-cv {
     flex-shrink: 0;
     transition: transform 0.12s ease;
 }
 
-.glog-status-tok.is-open .glog-status-cv { transform: rotate(180deg); }
+.glog-sheet .glog-status-tok.is-open .glog-status-cv { transform: rotate(180deg); }
 
 @media (prefers-reduced-motion: reduce) {
     .glog-status-cv { transition: none; }
 }
 
-.glog-status-drawer {
+.glog-sheet .glog-status-drawer {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
@@ -2871,7 +2917,7 @@
    flattening all three to one red would throw away the only thing the chip
    says beyond its name.                                                    */
 
-.glog-status-chip.is-condition {
+.glog-sheet .glog-status-chip.is-condition {
     display: inline-flex;
     align-items: baseline;
     gap: 5px;
@@ -2881,35 +2927,35 @@
     cursor: help;
 }
 
-.glog-status-cond-name {
+.glog-sheet .glog-status-cond-name {
     font-weight: 700;
     letter-spacing: 0.4px;
     text-transform: uppercase;
 }
 
-.glog-status-cond-attr {
+.glog-sheet .glog-status-cond-attr {
     font-variant-numeric: tabular-nums;
     text-transform: uppercase;
     opacity: 0.7;
 }
 
-.glog-status-chip.is-incapable {
+.glog-sheet .glog-status-chip.is-incapable {
     border-color: rgba(120, 20, 20, 1);
     background: rgba(120, 20, 20, 0.18);
 }
 
-.glog-status-chip.is-unreliable {
+.glog-sheet .glog-status-chip.is-unreliable {
     border-color: rgba(150, 90, 20, 0.8);
     background: rgba(150, 90, 20, 0.12);
     color: rgba(130, 78, 18, 0.95);
 }
 
-.glog-status-chip.is-fragile {
+.glog-sheet .glog-status-chip.is-fragile {
     border-color: rgba(120, 20, 20, 0.55);
     background: rgba(120, 20, 20, 0.08);
 }
 
-.glog-status-chip.is-cursed {
+.glog-sheet .glog-status-chip.is-cursed {
     border-color: rgba(70, 40, 110, 0.8);
     background: rgba(70, 40, 110, 0.12);
     color: rgba(62, 36, 98, 0.95);
